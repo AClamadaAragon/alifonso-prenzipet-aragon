@@ -56,10 +56,14 @@ class JournalCreate(BaseModel):
     category: str = Field(pattern="^(personal_chronicle|projects|learning|discoveries|special_moments)$")
     title: str = Field(min_length=1, max_length=180)
     body: str = Field(min_length=1, max_length=12000)
+    sensitive: bool = False
+    consent: bool = False
 
 
 class JournalVersion(BaseModel):
     body: str = Field(min_length=1, max_length=12000)
+    sensitive: bool = False
+    consent: bool = False
 
 
 class PreferencesUpdate(BaseModel):
@@ -184,13 +188,21 @@ async def journal(user: AuthenticatedUser = Depends(current_user)):
 
 @app.post("/api/journal", tags=["journal"])
 async def create_journal(body: JournalCreate, user: AuthenticatedUser = Depends(current_user)):
-    result = await Store().create_journal(user.id, body.category, body.title.strip(), body.body.strip())
+    consented_at = require_sensitive_consent(body.sensitive, body.consent)
+    store = Store()
+    result = await store.create_journal(user.id, body.category, body.title.strip(), body.body.strip(), body.sensitive, consented_at)
+    if body.sensitive:
+        await store.request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_entrada_delicada_en_diario", "granted": True, "details": {"journal_title": body.title.strip()}})
     return {"id": result, "created": True}
 
 
 @app.post("/api/journal/{entry_id}/versions", tags=["journal"])
 async def add_journal_version(entry_id: UUID, body: JournalVersion, user: AuthenticatedUser = Depends(current_user)):
-    version = await Store().add_journal_version(user.id, str(entry_id), body.body.strip())
+    consented_at = require_sensitive_consent(body.sensitive, body.consent)
+    store = Store()
+    version = await store.add_journal_version(user.id, str(entry_id), body.body.strip(), body.sensitive, consented_at)
+    if body.sensitive:
+        await store.request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_version_delicada_en_diario", "granted": True, "details": {"journal_entry_id": str(entry_id)}})
     return {"version_no": version}
 
 
