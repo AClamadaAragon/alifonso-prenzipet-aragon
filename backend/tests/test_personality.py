@@ -44,3 +44,29 @@ def test_sensitive_memory_consent_is_timestamped():
     timestamp = require_sensitive_consent(True, True)
     assert timestamp is not None
     datetime.fromisoformat(timestamp)
+
+
+def test_health_endpoint_is_public_and_reports_service():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    response = TestClient(app).get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+def test_modes_endpoint_lists_the_three_supported_modes():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    response = TestClient(app).get("/api/modes")
+    assert response.status_code == 200
+    assert {item["id"] for item in response.json()} == {"conversation", "explorer", "learning"}
+
+
+def test_private_endpoints_require_a_valid_session():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    response = TestClient(app).get("/api/memories")
+    assert response.status_code == 401
