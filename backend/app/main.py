@@ -116,10 +116,17 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     await store.add_message(user.id, conversation_id, "user", body.message)
     rows = await store.list_messages(user.id, conversation_id, settings.max_history_messages)
     rows.reverse()
+    # Only non-sensitive, current memories are automatically supplied as context.
+    memories = await store.list_memories(user.id)
+    memory_lines = [m["current"]["content"] for m in memories if m.get("current") and not m["current"].get("is_sensitive")]
+    memory_context = "\\n".join(memory_lines)[:6000]
+    instructions = instructions_for_mode(body.mode)
+    if memory_context:
+        instructions += "\\n\\nContexto de recuerdos no delicados guardados por la persona (úsalos con discreción y nunca los presentes como infalibles):\\n" + memory_context
     try:
         result = await AsyncOpenAI(api_key=settings.openai_api_key).responses.create(
             model=settings.openai_model,
-            instructions=instructions_for_mode(body.mode),
+            instructions=instructions,
             input=[{"role": row["role"], "content": row["content"]} for row in rows],
             max_output_tokens=1200,
         )
