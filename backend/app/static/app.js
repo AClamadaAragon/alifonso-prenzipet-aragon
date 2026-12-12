@@ -164,6 +164,7 @@ async function loadJournal() {
   } catch (e) { list.textContent = e.message; }
 }
 async function start() {
+  authForm.querySelectorAll("button, input").forEach(control => { control.disabled = true; });
   try {
     const response = await fetch("/api/config");
     if (!response.ok) throw new Error("La aplicación aún no está configurada en el servidor.");
@@ -180,6 +181,7 @@ async function start() {
       }
     });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    authForm.querySelectorAll("button, input").forEach(control => { control.disabled = false; });
   } catch (error) { status(authStatus, error.message || "No se pudo iniciar la aplicación."); }
 }
 authForm.addEventListener("submit", async event => {
