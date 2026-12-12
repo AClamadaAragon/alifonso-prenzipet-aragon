@@ -132,13 +132,15 @@ async function loadJournal() {
     if (!data.length) { list.textContent = "El diario todavía está en blanco. La primera página espera."; return; }
     for (const entry of data) {
       const current = entry.current;
-      const card = recordCard(entry.title, `${labels[entry.category] || entry.category} · Versión vigente: ${entry.current_version_no}`, current?.body);
+      const card = recordCard(entry.title, `${labels[entry.category] || entry.category} · Versión vigente: ${entry.current_version_no}${current?.is_sensitive ? " · dato delicado" : ""}`, current?.body);
       const controls = document.createElement("div"); controls.className = "record-controls";
       const add = document.createElement("button"); add.className = "secondary small"; add.textContent = "Añadir versión";
       add.addEventListener("click", async () => {
         const body = window.prompt("Añade una nueva versión del relato. La anterior se conservará:");
         if (!body?.trim()) return;
-        try { await api(`/api/journal/${entry.id}/versions`, { method: "POST", body: JSON.stringify({ body: body.trim() }) }); await loadJournal(); }
+        const sensitive = window.confirm("¿Esta versión contiene un dato delicado? Aceptar = sí.");
+        const consent = !sensitive || window.confirm("¿Das tu consentimiento expreso para guardar ese dato delicado?");
+        try { await api(`/api/journal/${entry.id}/versions`, { method: "POST", body: JSON.stringify({ body: body.trim(), sensitive, consent }) }); await loadJournal(); }
         catch (e) { status(chatStatus, e.message); }
       });
       controls.append(add);
@@ -220,8 +222,10 @@ $("#memory-export").addEventListener("click", async () => {
 });
 $("#journal-form").addEventListener("submit", async event => {
   event.preventDefault();
+  const sensitive = $("#journal-sensitive").checked, consent = $("#journal-consent").checked;
+  if (sensitive && !consent) { status(chatStatus, "Para guardar un dato delicado debes marcar el consentimiento expreso."); return; }
   try {
-    await api("/api/journal", { method: "POST", body: JSON.stringify({ category: $("#journal-category").value, title: $("#journal-title").value, body: $("#journal-body").value }) });
+    await api("/api/journal", { method: "POST", body: JSON.stringify({ category: $("#journal-category").value, title: $("#journal-title").value, body: $("#journal-body").value, sensitive, consent }) });
     $("#journal-form").reset(); status(chatStatus, "La entrada se ha añadido al Diario del príncipe."); await loadJournal();
   } catch (e) { status(chatStatus, e.message); }
 });
