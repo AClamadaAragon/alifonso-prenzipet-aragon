@@ -1,5 +1,7 @@
-"""Authenticated conversational API and same-origin PWA for Alifonso."""
+"""Authenticated API and mobile PWA for Alifonso."""
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -12,7 +14,7 @@ from .config import get_settings
 from .personality import CHARACTER_NAME, MODES, instructions_for_mode
 from .storage import Store
 
-app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.3.0")
+app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.5.0")
 STATIC_DIR = Path(__file__).parent / "static"
 
 
@@ -23,7 +25,7 @@ class ModeInfo(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
-    conversation_id: str | None = None
+    conversation_id: UUID | None = None
     mode: str = Field(default="conversation", pattern="^(conversation|explorer|learning)$")
 
 
@@ -31,6 +33,45 @@ class ChatResponse(BaseModel):
     conversation_id: str
     reply: str
     mode: str
+
+
+class MemoryCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    content: str = Field(min_length=1, max_length=8000)
+    sensitive: bool = False
+    consent: bool = False
+
+
+class MemoryVersion(BaseModel):
+    content: str = Field(min_length=1, max_length=8000)
+    sensitive: bool = False
+    consent: bool = False
+
+
+class VersionChoice(BaseModel):
+    version_no: int = Field(ge=1)
+
+
+class JournalCreate(BaseModel):
+    category: str = Field(pattern="^(personal_chronicle|projects|learning|discoveries|special_moments)$")
+    title: str = Field(min_length=1, max_length=180)
+    body: str = Field(min_length=1, max_length=12000)
+
+
+class JournalVersion(BaseModel):
+    body: str = Field(min_length=1, max_length=12000)
+
+
+class PreferencesUpdate(BaseModel):
+    auto_save_non_sensitive: bool | None = None
+    quiet_hours: dict | None = None
+    language: str | None = Field(default=None, pattern="^(auto|es|an)$")
+
+
+def require_sensitive_consent(sensitive: bool, consent: bool) -> str | None:
+    if sensitive and not consent:
+        raise HTTPException(status_code=400, detail="Hace falta tu consentimiento expreso para guardar este dato delicado.")
+    return datetime.now(timezone.utc).isoformat() if sensitive else None
 
 
 @app.get("/", include_in_schema=False)
@@ -45,7 +86,6 @@ async def health() -> dict[str, str]:
 
 @app.get("/api/config", tags=["system"])
 async def public_config() -> dict[str, str]:
-    """Only public Supabase client settings are exposed; never return server secrets."""
     settings = get_settings()
     if not settings.supabase_url or not settings.supabase_anon_key:
         raise HTTPException(status_code=503, detail="La aplicación aún no está configurada.")
@@ -53,31 +93,27 @@ async def public_config() -> dict[str, str]:
 
 
 @app.get("/api/modes", response_model=list[ModeInfo], tags=["assistant"])
-async def get_modes() -> list[ModeInfo]:
+async def get_modes():
     return [ModeInfo(id=key, description=value) for key, value in MODES.items()]
 
 
 @app.post("/api/chat", response_model=ChatResponse, tags=["assistant"])
-async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)) -> ChatResponse:
+async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
     settings = get_settings()
     if not settings.openai_api_key:
         raise HTTPException(status_code=503, detail="El motor de IA aún no está configurado.")
-
     store = Store()
     if body.conversation_id:
-        conversation = await store.get_conversation(user.id, body.conversation_id)
+        conversation = await store.get_conversation(user.id, str(body.conversation_id))
         conversation_id = conversation["id"]
     else:
         conversation = await store.create_conversation(user.id, body.message)
         conversation_id = conversation["id"]
-
     await store.add_message(user.id, conversation_id, "user", body.message)
     rows = await store.list_messages(user.id, conversation_id, settings.max_history_messages)
     rows.reverse()
-
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
     try:
-        result = await client.responses.create(
+        result = await AsyncOpenAI(api_key=settings.openai_api_key).responses.create(
             model=settings.openai_model,
             instructions=instructions_for_mode(body.mode),
             input=[{"role": row["role"], "content": row["content"]} for row in rows],
@@ -90,9 +126,87 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
         raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail="No se pudo generar la respuesta. Inténtalo de nuevo.") from exc
-
     await store.add_message(user.id, conversation_id, "assistant", reply)
     return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode)
+
+
+@app.get("/api/memories", tags=["memory"])
+async def memories(user: AuthenticatedUser = Depends(current_user)):
+    return await Store().list_memories(user.id)
+
+
+@app.post("/api/memories", tags=["memory"])
+async def create_memory(body: MemoryCreate, user: AuthenticatedUser = Depends(current_user)):
+    consented_at = require_sensitive_consent(body.sensitive, body.consent)
+    result = await Store().create_memory(user.id, body.title.strip(), body.content.strip(), body.sensitive, consented_at)
+    if body.sensitive:
+        await Store().request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_recuerdo_delicado", "granted": True, "details": {"memory_title": body.title.strip()}})
+    return {"id": result, "created": True}
+
+
+@app.post("/api/memories/{memory_id}/versions", tags=["memory"])
+async def add_memory_version(memory_id: UUID, body: MemoryVersion, user: AuthenticatedUser = Depends(current_user)):
+    consented_at = require_sensitive_consent(body.sensitive, body.consent)
+    version = await Store().add_memory_version(user.id, str(memory_id), body.content.strip(), body.sensitive, consented_at)
+    if body.sensitive:
+        await Store().request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_version_delicada", "granted": True, "details": {"memory_id": str(memory_id)}})
+    return {"version_no": version}
+
+
+@app.put("/api/memories/{memory_id}/current", tags=["memory"])
+async def choose_memory_version(memory_id: UUID, body: VersionChoice, user: AuthenticatedUser = Depends(current_user)):
+    ok = await Store().select_memory_version(user.id, str(memory_id), body.version_no)
+    if not ok:
+        raise HTTPException(status_code=404, detail="No existe ese recuerdo o esa versión.")
+    return {"selected_version": body.version_no}
+
+
+@app.delete("/api/memories/{memory_id}", tags=["memory"])
+async def delete_memory(memory_id: UUID, user: AuthenticatedUser = Depends(current_user)):
+    await Store().delete_memory(user.id, str(memory_id))
+    return {"deleted": True}
+
+
+@app.get("/api/journal", tags=["journal"])
+async def journal(user: AuthenticatedUser = Depends(current_user)):
+    return await Store().list_journal(user.id)
+
+
+@app.post("/api/journal", tags=["journal"])
+async def create_journal(body: JournalCreate, user: AuthenticatedUser = Depends(current_user)):
+    result = await Store().create_journal(user.id, body.category, body.title.strip(), body.body.strip())
+    return {"id": result, "created": True}
+
+
+@app.post("/api/journal/{entry_id}/versions", tags=["journal"])
+async def add_journal_version(entry_id: UUID, body: JournalVersion, user: AuthenticatedUser = Depends(current_user)):
+    version = await Store().add_journal_version(user.id, str(entry_id), body.body.strip())
+    return {"version_no": version}
+
+
+@app.put("/api/journal/{entry_id}/current", tags=["journal"])
+async def choose_journal_version(entry_id: UUID, body: VersionChoice, user: AuthenticatedUser = Depends(current_user)):
+    ok = await Store().select_journal_version(user.id, str(entry_id), body.version_no)
+    if not ok:
+        raise HTTPException(status_code=404, detail="No existe esa entrada o esa versión.")
+    return {"selected_version": body.version_no}
+
+
+@app.delete("/api/journal/{entry_id}", tags=["journal"])
+async def delete_journal_entry(entry_id: UUID, user: AuthenticatedUser = Depends(current_user)):
+    await Store().delete_journal(user.id, str(entry_id))
+    return {"deleted": True}
+
+
+@app.get("/api/preferences", tags=["preferences"])
+async def preferences(user: AuthenticatedUser = Depends(current_user)):
+    return await Store().get_preferences(user.id)
+
+
+@app.patch("/api/preferences", tags=["preferences"])
+async def update_preferences(body: PreferencesUpdate, user: AuthenticatedUser = Depends(current_user)):
+    values = body.model_dump(exclude_unset=True, exclude_none=True)
+    return await Store().update_preferences(user.id, values)
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
