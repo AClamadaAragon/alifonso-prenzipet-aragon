@@ -224,7 +224,7 @@ $("#memory-clear").addEventListener("click", async () => {
   try { await api("/api/memories", { method: "DELETE" }); await loadMemories(); status(chatStatus, "Tu memoria persistente está vacía."); }
   catch (e) { status(chatStatus, e.message); }
 });
-$("#journal-refresh").addEventListener("click", loadJournal);
+$("#journal-refresh").addEventListener("click", loadJournal);\n$("#journal-clear").addEventListener("click", async () => {\n  if (!window.confirm("Se eliminarán todas las entradas del Diario del príncipe y sus versiones. Esta acción no se puede deshacer. ¿Continuar?")) return;\n  try { await api("/api/journal", { method: "DELETE" }); await loadJournal(); status(chatStatus, "El Diario del príncipe está vacío."); }\n  catch (e) { status(chatStatus, e.message); }\n});
 $("#journal-export").addEventListener("click", async () => {
   try {
     const data = await api("/api/journal");
