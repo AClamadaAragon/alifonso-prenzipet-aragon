@@ -17,3 +17,30 @@ def test_mode_instructions_include_identity_and_mode():
 
 def test_unknown_mode_falls_back_to_conversation():
     assert "Modo conversación" in instructions_for_mode("not-a-mode")
+
+
+def test_sensitive_memory_requires_explicit_consent():
+    from fastapi import HTTPException
+    from app.main import require_sensitive_consent
+
+    try:
+        require_sensitive_consent(True, False)
+    except HTTPException as exc:
+        assert exc.status_code == 400
+    else:
+        raise AssertionError("Sensitive memory must require explicit consent")
+
+
+def test_non_sensitive_memory_does_not_require_consent():
+    from app.main import require_sensitive_consent
+
+    assert require_sensitive_consent(False, False) is None
+
+
+def test_sensitive_memory_consent_is_timestamped():
+    from datetime import datetime
+    from app.main import require_sensitive_consent
+
+    timestamp = require_sensitive_consent(True, True)
+    assert timestamp is not None
+    datetime.fromisoformat(timestamp)
