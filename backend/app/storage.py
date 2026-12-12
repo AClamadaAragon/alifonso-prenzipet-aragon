@@ -46,6 +46,14 @@ class Store:
     async def list_messages(self, user_id: str, conversation_id: str, limit: int) -> list[dict]:
         return await self.request("GET", "messages", params={"user_id": f"eq.{user_id}", "conversation_id": f"eq.{conversation_id}", "select": "role,content,created_at", "order": "created_at.desc", "limit": str(limit)})
 
+    async def list_conversations(self, user_id: str):
+        return await self.request("GET", "conversations", params={"user_id": f"eq.{user_id}", "select": "id,title,created_at,updated_at", "order": "updated_at.desc", "limit": "100"})
+
+    async def get_messages_for_display(self, user_id: str, conversation_id: str):
+        await self.get_conversation(user_id, conversation_id)
+        rows = await self.request("GET", "messages", params={"user_id": f"eq.{user_id}", "conversation_id": f"eq.{conversation_id}", "select": "role,content,created_at", "order": "created_at.asc", "limit": "200"})
+        return rows
+
     async def add_message(self, user_id: str, conversation_id: str, role: str, content: str) -> None:
         await self.request("POST", "messages", payload={"user_id": user_id, "conversation_id": conversation_id, "role": role, "content": content})
 
