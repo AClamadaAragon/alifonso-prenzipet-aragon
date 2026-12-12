@@ -80,16 +80,16 @@ class Store:
     async def list_journal(self, user_id: str):
         rows = await self.request("GET", "journal_entries", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,category,title,current_version_no,created_at,updated_at", "order": "updated_at.desc"})
         for row in rows:
-            versions = await self.request("GET", "journal_versions", params={"entry_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,body,created_at", "order": "version_no.desc"})
+            versions = await self.request("GET", "journal_versions", params={"entry_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,body,is_sensitive,consented_at,created_at", "order": "version_no.desc"})
             row["versions"] = versions
             row["current"] = next((v for v in versions if v["version_no"] == row["current_version_no"]), None)
         return rows
 
-    async def create_journal(self, user_id: str, category: str, title: str, body: str):
-        return await self.rpc("create_journal_with_version", {"p_user_id": user_id, "p_category": category, "p_title": title, "p_body": body})
+    async def create_journal(self, user_id: str, category: str, title: str, body: str, sensitive: bool, consented_at: str | None):
+        return await self.rpc("create_journal_with_version", {"p_user_id": user_id, "p_category": category, "p_title": title, "p_body": body, "p_sensitive": sensitive, "p_consented_at": consented_at})
 
-    async def add_journal_version(self, user_id: str, entry_id: str, body: str):
-        return await self.rpc("add_journal_version", {"p_user_id": user_id, "p_entry_id": entry_id, "p_body": body})
+    async def add_journal_version(self, user_id: str, entry_id: str, body: str, sensitive: bool, consented_at: str | None):
+        return await self.rpc("add_journal_version", {"p_user_id": user_id, "p_entry_id": entry_id, "p_body": body, "p_sensitive": sensitive, "p_consented_at": consented_at})
 
     async def select_journal_version(self, user_id: str, entry_id: str, version_no: int):
         return await self.rpc("select_journal_version", {"p_user_id": user_id, "p_entry_id": entry_id, "p_version_no": version_no})
