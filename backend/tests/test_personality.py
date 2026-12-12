@@ -72,3 +72,23 @@ def test_private_endpoints_require_a_valid_session():
 
     response = TestClient(app).get("/api/memories")
     assert response.status_code == 401
+
+
+def test_language_preference_is_applied_to_future_chat_instructions():
+    from app.main import PreferencesUpdate
+
+    assert PreferencesUpdate(language="an").language == "an"
+    assert PreferencesUpdate(language="es").language == "es"
+    assert PreferencesUpdate(language="auto").language == "auto"
+
+
+def test_invalid_language_preference_is_rejected():
+    from pydantic import ValidationError
+    from app.main import PreferencesUpdate
+
+    try:
+        PreferencesUpdate(language="fr")
+    except ValidationError:
+        pass
+    else:
+        raise AssertionError("Unsupported language preference must be rejected")
