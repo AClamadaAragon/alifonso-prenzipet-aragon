@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#17243a">
   <meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente virtual de historia y cultura aragonesa.">
   <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
   <title>Alifonso prenzipet D'ARAGÓN</title>
 </head>
@@ -54,6 +55,7 @@
       </div>
       <form id="chat-form" class="composer">
         <textarea id="message" rows="2" maxlength="12000" placeholder="Escribe tu mensaje..." required></textarea>
+        <button id="mic-btn" class="secondary" type="button" aria-label="Dictar mensaje" title="Dictar mensaje">🎙</button>
         <button id="send-btn" type="submit" aria-label="Enviar mensaje">Enviar</button>
       </form>
       <p id="chat-status" class="status" role="status"></p>
