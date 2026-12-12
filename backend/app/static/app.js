@@ -193,6 +193,14 @@ $("#tab-memory").addEventListener("click", () => showTab("memory"));
 $("#tab-journal").addEventListener("click", () => showTab("journal"));
 $("#memory-refresh").addEventListener("click", loadMemories);
 $("#journal-refresh").addEventListener("click", loadJournal);
+$("#journal-export").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/journal");
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), link = document.createElement("a");
+    link.href = url; link.download = "diario-del-principe.json"; link.click(); URL.revokeObjectURL(url);
+  } catch (e) { status(chatStatus, e.message); }
+});
 $("#memory-form").addEventListener("submit", async event => {
   event.preventDefault();
   const sensitive = $("#memory-sensitive").checked, consent = $("#memory-consent").checked;
