@@ -104,7 +104,7 @@ class Store:
         rows = await self.request("GET", "preferences", params={"user_id": f"eq.{user_id}", "select": "*"})
         if rows: return rows[0]
         created = await self.request("POST", "preferences", payload={"user_id": user_id})
-        return created[0] if created else {"user_id": user_id, "auto_save_non_sensitive": True, "quiet_hours": {}, "language": "auto"}
+        return created[0] if created else {"user_id": user_id, "auto_save_non_sensitive": False, "quiet_hours": {}, "language": "auto"}
 
     async def update_preferences(self, user_id: str, values: dict):
         existing = await self.request("GET", "preferences", params={"user_id": f"eq.{user_id}", "select": "user_id"})
