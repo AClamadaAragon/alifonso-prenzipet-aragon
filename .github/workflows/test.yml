@@ -23,6 +23,10 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         run: pytest -q
+      - name: Validate Supabase SQL syntax
+        run: |
+          pip install pglast
+          python -c "from pglast import parse_sql; parse_sql(open('../supabase/schema.sql').read()); print('Supabase SQL syntax OK')"
       - name: Check Python syntax
         run: python -m compileall -q app
 
