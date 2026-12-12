@@ -32,7 +32,7 @@ El esquema crea las tablas, activa RLS y añade funciones transaccionales para c
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
-4. Espera a que el despliegue termine. Render asigna un dominio `onrender.com` y gestiona automáticamente el certificado TLS; comprueba `https://TU-DOMINIO/health`. Si usas dominio propio, añádelo en Settings > Custom Domains y configura el DNS que indique Render antes de cambiar la Site URL de Supabase.
+4. Espera a que el despliegue termine. Render asigna un dominio `onrender.com` y gestiona automáticamente el certificado TLS. Comprueba `https://TU-DOMINIO/health` (proceso activo) y `https://TU-DOMINIO/ready` (credenciales obligatorias configuradas; debe responder `ready`). Si `/health` funciona pero `/ready` devuelve 503, revisa los secretos privados del servicio. Si usas dominio propio, añádelo en Settings > Custom Domains y configura el DNS que indique Render antes de cambiar la Site URL de Supabase.
 5. Abre `https://TU-DOMINIO/`. La interfaz debe mostrar el acceso de usuario. No compartas la URL HTTP ni desactives la protección HTTPS.
 
 La clave service_role tiene privilegios elevados. Debe permanecer únicamente en Render y las consultas del backend deben seguir filtradas por el identificador autenticado del usuario.
