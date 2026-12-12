@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17243a">
+  <meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente virtual de historia y cultura aragonesa.">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/styles.css">
+  <title>Alifonso prenzipet D'ARAGÓN</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="crest" aria-hidden="true">A</div>
+      <div><p class="eyebrow">ASISTENTE VIRTUAL</p><h1>Alifonso <span>prenzipet D'ARAGÓN</span></h1></div>
+      <button id="logout" class="quiet hidden" type="button">Salir</button>
+    </header>
+
+    <section id="auth-panel" class="panel auth-panel">
+      <p class="eyebrow">BIENVENIDO</p>
+      <h2>Una conversación, muchas historias.</h2>
+      <p class="muted">Entra en tu espacio personal para conversar con Alifonso.</p>
+      <form id="auth-form">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="tu correo">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo 8 caracteres">
+        <div class="actions">
+          <button type="submit" id="login-btn">Entrar</button>
+          <button type="button" id="signup-btn" class="secondary">Crear cuenta</button>
+        </div>
+      </form>
+      <p id="auth-status" class="status" role="status"></p>
+      <p class="tiny">La creación de cuenta puede requerir confirmar tu correo. No compartas tu contraseña.</p>
+    </section>
+
+    <section id="chat-panel" class="chat-panel hidden">
+      <div class="welcome panel">
+        <div><p class="eyebrow">PALACIO DIGITAL</p><h2>¡Bienvenido!</h2><p class="muted">Soy Alifonso. ¿Qué aventura o conversación nos espera hoy?</p></div>
+        <div class="portrait-placeholder">Aquí irá<br>mi retrato<br>oficial</div>
+      </div>
+      <div class="toolbar">
+        <label for="mode">Modo</label>
+        <select id="mode">
+          <option value="conversation">Conversación</option>
+          <option value="explorer">Explorador</option>
+          <option value="learning">Aprendizaje</option>
+        </select>
+        <button id="new-chat" class="secondary small" type="button">Nueva conversación</button>
+      </div>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="bubble assistant">¡Buenas! Soy Alifonso. Ya estoy aquí para charlar contigo.</div>
+      </div>
+      <form id="chat-form" class="composer">
+        <textarea id="message" rows="2" maxlength="12000" placeholder="Escribe tu mensaje..." required></textarea>
+        <button id="send-btn" type="submit" aria-label="Enviar mensaje">Enviar</button>
+      </form>
+      <p id="chat-status" class="status" role="status"></p>
+    </section>
+    <footer>Alifonso prenzipet D'ARAGÓN <span>·</span> Primera versión de pruebas</footer>
+  </main>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
