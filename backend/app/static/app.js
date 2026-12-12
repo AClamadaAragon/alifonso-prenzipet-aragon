@@ -10,6 +10,7 @@ const messages = document.querySelector("#messages");
 const chatForm = document.querySelector("#chat-form");
 const messageInput = document.querySelector("#message");
 const sendButton = document.querySelector("#send-btn");
+const micButton = document.querySelector("#mic-btn");
 const modeSelect = document.querySelector("#mode");
 let supabase;
 let conversationId = null;
@@ -27,6 +28,18 @@ function addBubble(text, role) {
   messages.append(item);
   messages.scrollTop = messages.scrollHeight;
 }
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "es-ES";
+  utterance.rate = 0.96;
+  utterance.pitch = 1.04;
+  const spanish = window.speechSynthesis.getVoices().find(v => /^es(-|_)/i.test(v.lang));
+  if (spanish) utterance.voice = spanish;
+  window.speechSynthesis.speak(utterance);
+}
+
 function resetConversation() {
   conversationId = null;
   messages.replaceChildren();
@@ -106,6 +119,7 @@ chatForm.addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(result.detail || "No se pudo enviar el mensaje.");
     conversationId = result.conversation_id;
     addBubble(result.reply, "assistant");
+    speak(result.reply);
     status(chatStatus, "");
   } catch (error) {
     status(chatStatus, error.message || "Error de conexión.");
@@ -114,5 +128,34 @@ chatForm.addEventListener("submit", async (event) => {
     messageInput.focus();
   }
 });
+
+if (micButton) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    micButton.disabled = true;
+    micButton.title = "El dictado no está disponible en este navegador.";
+  } else {
+    const recognition = new Recognition();
+    recognition.lang = "es-ES";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    micButton.addEventListener("click", () => {
+      try { recognition.start(); status(chatStatus, "Te escucho..."); }
+      catch { status(chatStatus, "El micrófono ya está activo."); }
+    });
+    recognition.addEventListener("result", event => {
+      const transcript = event.results[0][0].transcript;
+      messageInput.value = [messageInput.value, transcript].filter(Boolean).join(" ").trim();
+      messageInput.focus();
+      status(chatStatus, "Dictado preparado. Pulsa Enviar cuando quieras.");
+    });
+    recognition.addEventListener("error", event => {
+      status(chatStatus, event.error === "not-allowed" ? "Da permiso al micrófono en el navegador." : "No se pudo reconocer la voz.");
+    });
+    recognition.addEventListener("end", () => {
+      if (chatStatus.textContent === "Te escucho...") status(chatStatus, "");
+    });
+  }
+}
 
 start();
