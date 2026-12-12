@@ -81,6 +81,7 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
             model=settings.openai_model,
             instructions=instructions_for_mode(body.mode),
             input=[{"role": row["role"], "content": row["content"]} for row in rows],
+            max_output_tokens=1200,
         )
         reply = (result.output_text or "").strip()
         if not reply:
