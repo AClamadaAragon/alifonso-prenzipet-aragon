@@ -172,8 +172,12 @@ async function start() {
     const { data: { session } } = await supabase.auth.getSession();
     showAuthenticated(Boolean(session));
     supabase.auth.onAuthStateChange((event, sessionNow) => {
-      showAuthenticated(Boolean(sessionNow));
-      if (event === "PASSWORD_RECOVERY") $("#recovery-form").classList.remove("hidden");
+      if (event === "PASSWORD_RECOVERY") {
+        showAuthenticated(false);
+        $("#recovery-form").classList.remove("hidden");
+      } else {
+        showAuthenticated(Boolean(sessionNow));
+      }
     });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
   } catch (error) { status(authStatus, error.message || "No se pudo iniciar la aplicación."); }
