@@ -47,11 +47,14 @@ async function api(path, options = {}) {
 function showTab(tab) {
   activeTab = tab;
   $("#chat-workspace").classList.toggle("hidden", tab !== "chat");
+  $("#history-panel").classList.toggle("hidden", tab !== "history");
   $("#memory-panel").classList.toggle("hidden", tab !== "memory");
   $("#journal-panel").classList.toggle("hidden", tab !== "journal");
   $("#tab-chat").classList.toggle("selected", tab === "chat");
+  $("#tab-history").classList.toggle("selected", tab === "history");
   $("#tab-memory").classList.toggle("selected", tab === "memory");
   $("#tab-journal").classList.toggle("selected", tab === "journal");
+  if (tab === "history") loadHistory();
   if (tab === "memory") loadMemories();
   if (tab === "journal") loadJournal();
 }
@@ -61,6 +64,26 @@ function recordCard(title, subtitle, body) {
   const meta = document.createElement("p"); meta.className = "tiny"; meta.textContent = subtitle; card.append(meta);
   const p = document.createElement("p"); p.textContent = body || ""; card.append(p);
   return card;
+}
+async function loadHistory() {
+  const list = $("#history-list"); list.replaceChildren();
+  try {
+    const data = await api("/api/conversations");
+    if (!data.length) { list.textContent = "Todavía no hay conversaciones anteriores."; return; }
+    for (const conversation of data) {
+      const card = recordCard(conversation.title || "Conversación", new Date(conversation.updated_at).toLocaleString("es-ES"), "");
+      const open = document.createElement("button"); open.className = "secondary small"; open.textContent = "Abrir conversación";
+      open.addEventListener("click", async () => {
+        try {
+          const rows = await api(`/api/conversations/${conversation.id}/messages`);
+          conversationId = conversation.id; messages.replaceChildren();
+          for (const row of rows) addBubble(row.content, row.role);
+          showTab("chat");
+        } catch (e) { status(chatStatus, e.message); }
+      });
+      card.append(open); list.append(card);
+    }
+  } catch (e) { list.textContent = e.message; }
 }
 async function loadMemories() {
   const list = $("#memory-list"); list.replaceChildren();
@@ -165,6 +188,7 @@ $("#signup-btn").addEventListener("click", async () => {
 logoutButton.addEventListener("click", async () => { await supabase.auth.signOut(); resetConversation(); showAuthenticated(false); });
 $("#new-chat").addEventListener("click", resetConversation);
 $("#tab-chat").addEventListener("click", () => showTab("chat"));
+$("#tab-history").addEventListener("click", () => showTab("history"));
 $("#tab-memory").addEventListener("click", () => showTab("memory"));
 $("#tab-journal").addEventListener("click", () => showTab("journal"));
 $("#memory-refresh").addEventListener("click", loadMemories);
