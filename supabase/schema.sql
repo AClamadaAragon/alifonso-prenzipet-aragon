@@ -263,3 +263,6 @@ grant execute on function public.add_journal_version(uuid,uuid,text,boolean,time
 
 -- Keep automatic memory capture disabled until its review-and-consent workflow is live.
 alter table public.preferences alter column auto_save_non_sensitive set default false;
+
+-- Until automatic memory review is implemented, do not leave a misleading enabled flag.
+update public.preferences set auto_save_non_sensitive = false where auto_save_non_sensitive = true;
