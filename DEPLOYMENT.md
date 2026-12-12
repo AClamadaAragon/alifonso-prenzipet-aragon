@@ -18,9 +18,9 @@ No pegues claves privadas en GitHub, en este documento ni en conversaciones. Las
 3. En Authentication, habilita Email y define si exigirás confirmación de correo.
 4. Cuando tengas el dominio HTTPS de Render, añádelo a las URL permitidas de redirección de Authentication para que funcionen la confirmación y la recuperación de contraseña.
 5. Copia Project URL y la clave publicable/anon para la configuración del servidor.
-5. Conserva la clave service_role exclusivamente como secreto del backend.
+6. Conserva la clave service_role exclusivamente como secreto del backend.
 
-El esquema crea las tablas, activa RLS y añade funciones transaccionales para conservar versiones de recuerdos y del diario. Ejecuta el archivo completo una sola vez en el SQL Editor; si ya ejecutaste una versión anterior, vuelve a ejecutar el archivo actualizado para crear las funciones y el disparador que mantiene las fechas de conversación.
+El esquema crea las tablas, activa RLS y añade funciones transaccionales para conservar versiones de recuerdos y del diario, junto con el registro atómico del consentimiento para datos delicados. Es idempotente para su actualización: si ya ejecutaste una versión anterior, vuelve a ejecutar el archivo completo actualizado para aplicar los cambios.
 
 ## 2. Desplegar en Render
 
@@ -55,4 +55,4 @@ No se incluye un APK firmado en este repositorio. Para compilar una aplicación 
 
 Disponible en el repositorio: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura mediante la voz disponible en el navegador; API autenticada para crear manualmente, consultar, versionar, seleccionar y borrar recuerdos y entradas del diario; los recuerdos no delicados vigentes se usan como contexto de conversación, mientras que los delicados no se inyectan automáticamente; consentimiento expreso para recuerdos y entradas delicadas; exportación de ambos archivos en JSON.
 
-Pendiente de validar o implementar: despliegue real, ejecución del SQL actualizado, configuración de secretos, pruebas en producción, recuperación/exportación completa del diario, controles de privacidad completos en la interfaz, memoria automática asistida con revisión/consentimiento, voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
+Pendiente de validar o implementar: despliegue real, ejecución del SQL actualizado, configuración de secretos y pruebas en producción; controles de preferencias y privacidad más completos en la interfaz; memoria automática asistida con revisión/consentimiento; voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas, integración del retrato maestro y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
