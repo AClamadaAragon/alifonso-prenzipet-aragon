@@ -1,25 +1,17 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const authPanel = document.querySelector("#auth-panel");
-const chatPanel = document.querySelector("#chat-panel");
-const authForm = document.querySelector("#auth-form");
-const authStatus = document.querySelector("#auth-status");
-const chatStatus = document.querySelector("#chat-status");
-const logoutButton = document.querySelector("#logout");
-const messages = document.querySelector("#messages");
-const chatForm = document.querySelector("#chat-form");
-const messageInput = document.querySelector("#message");
-const sendButton = document.querySelector("#send-btn");
-const micButton = document.querySelector("#mic-btn");
-const modeSelect = document.querySelector("#mode");
-let supabase;
-let conversationId = null;
+const $ = (selector) => document.querySelector(selector);
+const authPanel = $("#auth-panel"), chatPanel = $("#chat-panel"), authForm = $("#auth-form");
+const authStatus = $("#auth-status"), chatStatus = $("#chat-status"), logoutButton = $("#logout");
+const messages = $("#messages"), chatForm = $("#chat-form"), messageInput = $("#message");
+const sendButton = $("#send-btn"), micButton = $("#mic-btn"), modeSelect = $("#mode");
+let supabase, conversationId = null, activeTab = "chat";
 
-function status(node, text) { node.textContent = text || ""; }
-function showAuthenticated(isAuthenticated) {
-  authPanel.classList.toggle("hidden", isAuthenticated);
-  chatPanel.classList.toggle("hidden", !isAuthenticated);
-  logoutButton.classList.toggle("hidden", !isAuthenticated);
+function status(node, text) { if (node) node.textContent = text || ""; }
+function showAuthenticated(ok) {
+  authPanel.classList.toggle("hidden", ok);
+  chatPanel.classList.toggle("hidden", !ok);
+  logoutButton.classList.toggle("hidden", !ok);
 }
 function addBubble(text, role) {
   const item = document.createElement("div");
@@ -32,130 +24,197 @@ function speak(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-ES";
-  utterance.rate = 0.96;
-  utterance.pitch = 1.04;
-  const spanish = window.speechSynthesis.getVoices().find(v => /^es(-|_)/i.test(v.lang));
-  if (spanish) utterance.voice = spanish;
+  utterance.lang = "es-ES"; utterance.rate = 0.96; utterance.pitch = 1.04;
+  const voice = window.speechSynthesis.getVoices().find(v => /^es(-|_)/i.test(v.lang));
+  if (voice) utterance.voice = voice;
   window.speechSynthesis.speak(utterance);
 }
-
 function resetConversation() {
-  conversationId = null;
-  messages.replaceChildren();
+  conversationId = null; messages.replaceChildren();
   addBubble("¡Buenas! Soy Alifonso. ¿De qué hablamos hoy?", "assistant");
 }
-
+async function api(path, options = {}) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Tu sesión ha caducado. Vuelve a entrar.");
+  const response = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}`, ...(options.headers || {}) }
+  });
+  const result = response.status === 204 ? null : await response.json();
+  if (!response.ok) throw new Error(result?.detail || "No se pudo completar la operación.");
+  return result;
+}
+function showTab(tab) {
+  activeTab = tab;
+  $("#chat-workspace").classList.toggle("hidden", tab !== "chat");
+  $("#memory-panel").classList.toggle("hidden", tab !== "memory");
+  $("#journal-panel").classList.toggle("hidden", tab !== "journal");
+  $("#tab-chat").classList.toggle("selected", tab === "chat");
+  $("#tab-memory").classList.toggle("selected", tab === "memory");
+  $("#tab-journal").classList.toggle("selected", tab === "journal");
+  if (tab === "memory") loadMemories();
+  if (tab === "journal") loadJournal();
+}
+function recordCard(title, subtitle, body) {
+  const card = document.createElement("article"); card.className = "record-card";
+  const h = document.createElement("h3"); h.textContent = title; card.append(h);
+  const meta = document.createElement("p"); meta.className = "tiny"; meta.textContent = subtitle; card.append(meta);
+  const p = document.createElement("p"); p.textContent = body || ""; card.append(p);
+  return card;
+}
+async function loadMemories() {
+  const list = $("#memory-list"); list.replaceChildren();
+  try {
+    const data = await api("/api/memories");
+    if (!data.length) { list.textContent = "Todavía no hay recuerdos guardados."; return; }
+    for (const memory of data) {
+      const current = memory.current;
+      const card = recordCard(memory.title, `Versión vigente: ${memory.current_version_no} · ${memory.versions.length} versión(es)${current?.is_sensitive ? " · dato delicado" : ""}`, current?.content);
+      const controls = document.createElement("div"); controls.className = "record-controls";
+      const add = document.createElement("button"); add.className = "secondary small"; add.textContent = "Añadir versión";
+      add.addEventListener("click", async () => {
+        const value = window.prompt("Escribe la nueva versión. La anterior se conservará:");
+        if (!value?.trim()) return;
+        const sensitive = window.confirm("¿Esta versión contiene un dato delicado? Aceptar = sí.");
+        const consent = !sensitive || window.confirm("¿Das tu consentimiento expreso para guardar ese dato delicado?");
+        try { await api(`/api/memories/${memory.id}/versions`, { method: "POST", body: JSON.stringify({ content: value.trim(), sensitive, consent }) }); await loadMemories(); }
+        catch (e) { status(chatStatus, e.message); }
+      });
+      controls.append(add);
+      for (const version of memory.versions) {
+        const choose = document.createElement("button"); choose.className = "secondary small";
+        choose.textContent = `Hacer vigente v${version.version_no}`;
+        choose.disabled = version.version_no === memory.current_version_no;
+        choose.addEventListener("click", async () => {
+          try { await api(`/api/memories/${memory.id}/current`, { method: "PUT", body: JSON.stringify({ version_no: version.version_no }) }); await loadMemories(); }
+          catch (e) { status(chatStatus, e.message); }
+        });
+        controls.append(choose);
+      }
+      const del = document.createElement("button"); del.className = "secondary small"; del.textContent = "Eliminar";
+      del.addEventListener("click", async () => {
+        if (!window.confirm("Se eliminarán este recuerdo y todas sus versiones. ¿Continuar?")) return;
+        try { await api(`/api/memories/${memory.id}`, { method: "DELETE" }); await loadMemories(); }
+        catch (e) { status(chatStatus, e.message); }
+      });
+      controls.append(del); card.append(controls); list.append(card);
+    }
+  } catch (e) { list.textContent = e.message; }
+}
+async function loadJournal() {
+  const list = $("#journal-list"); list.replaceChildren();
+  const labels = {personal_chronicle:"Crónica personal",projects:"Proyectos",learning:"Aprendizajes",discoveries:"Descubrimientos",special_moments:"Momentos especiales"};
+  try {
+    const data = await api("/api/journal");
+    if (!data.length) { list.textContent = "El diario todavía está en blanco. La primera página espera."; return; }
+    for (const entry of data) {
+      const current = entry.current;
+      const card = recordCard(entry.title, `${labels[entry.category] || entry.category} · Versión vigente: ${entry.current_version_no}`, current?.body);
+      const controls = document.createElement("div"); controls.className = "record-controls";
+      const add = document.createElement("button"); add.className = "secondary small"; add.textContent = "Añadir versión";
+      add.addEventListener("click", async () => {
+        const body = window.prompt("Añade una nueva versión del relato. La anterior se conservará:");
+        if (!body?.trim()) return;
+        try { await api(`/api/journal/${entry.id}/versions`, { method: "POST", body: JSON.stringify({ body: body.trim() }) }); await loadJournal(); }
+        catch (e) { status(chatStatus, e.message); }
+      });
+      controls.append(add);
+      for (const version of entry.versions) {
+        const choose = document.createElement("button"); choose.className = "secondary small";
+        choose.textContent = `Hacer vigente v${version.version_no}`; choose.disabled = version.version_no === entry.current_version_no;
+        choose.addEventListener("click", async () => {
+          try { await api(`/api/journal/${entry.id}/current`, { method: "PUT", body: JSON.stringify({ version_no: version.version_no }) }); await loadJournal(); }
+          catch (e) { status(chatStatus, e.message); }
+        });
+        controls.append(choose);
+      }
+      const del = document.createElement("button"); del.className = "secondary small"; del.textContent = "Eliminar entrada";
+      del.addEventListener("click", async () => {
+        if (!window.confirm("¿Eliminar esta entrada y sus versiones?")) return;
+        try { await api(`/api/journal/${entry.id}`, { method: "DELETE" }); await loadJournal(); }
+        catch (e) { status(chatStatus, e.message); }
+      });
+      controls.append(del); card.append(controls); list.append(card);
+    }
+  } catch (e) { list.textContent = e.message; }
+}
 async function start() {
   try {
     const response = await fetch("/api/config");
     if (!response.ok) throw new Error("La aplicación aún no está configurada en el servidor.");
     const config = await response.json();
-    supabase = createClient(config.supabase_url, config.supabase_anon_key, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+    supabase = createClient(config.supabase_url, config.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     const { data: { session } } = await supabase.auth.getSession();
     showAuthenticated(Boolean(session));
     supabase.auth.onAuthStateChange((_event, sessionNow) => showAuthenticated(Boolean(sessionNow)));
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
-    }
-  } catch (error) {
-    status(authStatus, error.message || "No se pudo iniciar la aplicación.");
-  }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+  } catch (error) { status(authStatus, error.message || "No se pudo iniciar la aplicación."); }
 }
-
-authForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  status(authStatus, "Comprobando acceso...");
-  const email = document.querySelector("#email").value.trim();
-  const password = document.querySelector("#password").value;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+authForm.addEventListener("submit", async event => {
+  event.preventDefault(); status(authStatus, "Comprobando acceso...");
+  const { error } = await supabase.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
   status(authStatus, error ? error.message : "Sesión iniciada.");
 });
-
-document.querySelector("#signup-btn").addEventListener("click", async () => {
+$("#signup-btn").addEventListener("click", async () => {
   status(authStatus, "Creando tu cuenta...");
-  const email = document.querySelector("#email").value.trim();
-  const password = document.querySelector("#password").value;
-  if (!email || password.length < 8) {
-    status(authStatus, "Introduce un correo y una contraseña de al menos 8 caracteres.");
-    return;
-  }
+  const email = $("#email").value.trim(), password = $("#password").value;
+  if (!email || password.length < 8) { status(authStatus, "Introduce un correo y una contraseña de al menos 8 caracteres."); return; }
   const { data, error } = await supabase.auth.signUp({ email, password });
-  status(authStatus, error ? error.message :
-    (data.session ? "Cuenta creada. Ya puedes conversar." : "Cuenta creada. Revisa tu correo para confirmar el registro."));
+  status(authStatus, error ? error.message : (data.session ? "Cuenta creada. Ya puedes conversar." : "Cuenta creada. Revisa tu correo para confirmar el registro."));
 });
-
-logoutButton.addEventListener("click", async () => {
-  await supabase.auth.signOut();
-  resetConversation();
-  showAuthenticated(false);
-});
-
-document.querySelector("#new-chat").addEventListener("click", resetConversation);
-
-chatForm.addEventListener("submit", async (event) => {
+logoutButton.addEventListener("click", async () => { await supabase.auth.signOut(); resetConversation(); showAuthenticated(false); });
+$("#new-chat").addEventListener("click", resetConversation);
+$("#tab-chat").addEventListener("click", () => showTab("chat"));
+$("#tab-memory").addEventListener("click", () => showTab("memory"));
+$("#tab-journal").addEventListener("click", () => showTab("journal"));
+$("#memory-refresh").addEventListener("click", loadMemories);
+$("#journal-refresh").addEventListener("click", loadJournal);
+$("#memory-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const text = messageInput.value.trim();
-  if (!text || sendButton.disabled) return;
+  const sensitive = $("#memory-sensitive").checked, consent = $("#memory-consent").checked;
+  if (sensitive && !consent) { status(chatStatus, "Para guardar un dato delicado debes marcar el consentimiento expreso."); return; }
+  try {
+    await api("/api/memories", { method: "POST", body: JSON.stringify({ title: $("#memory-title").value, content: $("#memory-content").value, sensitive, consent }) });
+    $("#memory-form").reset(); status(chatStatus, "Recuerdo guardado con su primera versión."); await loadMemories();
+  } catch (e) { status(chatStatus, e.message); }
+});
+$("#memory-export").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/memories");
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "mis-recuerdos-alifonso.json"; a.click(); URL.revokeObjectURL(url);
+  } catch (e) { status(chatStatus, e.message); }
+});
+$("#journal-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await api("/api/journal", { method: "POST", body: JSON.stringify({ category: $("#journal-category").value, title: $("#journal-title").value, body: $("#journal-body").value }) });
+    $("#journal-form").reset(); status(chatStatus, "La entrada se ha añadido al Diario del príncipe."); await loadJournal();
+  } catch (e) { status(chatStatus, e.message); }
+});
+chatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const text = messageInput.value.trim(); if (!text || sendButton.disabled) return;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { showAuthenticated(false); return; }
-
-  addBubble(text, "user");
-  messageInput.value = "";
-  sendButton.disabled = true;
-  status(chatStatus, "Alifonso está pensando...");
+  addBubble(text, "user"); messageInput.value = ""; sendButton.disabled = true; status(chatStatus, "Alifonso está pensando...");
   try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${session.access_token}`
-      },
-      body: JSON.stringify({ message: text, conversation_id: conversationId, mode: modeSelect.value })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.detail || "No se pudo enviar el mensaje.");
-    conversationId = result.conversation_id;
-    addBubble(result.reply, "assistant");
-    speak(result.reply);
-    status(chatStatus, "");
-  } catch (error) {
-    status(chatStatus, error.message || "Error de conexión.");
-  } finally {
-    sendButton.disabled = false;
-    messageInput.focus();
-  }
+    const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` }, body: JSON.stringify({ message: text, conversation_id: conversationId, mode: modeSelect.value }) });
+    const result = await response.json(); if (!response.ok) throw new Error(result.detail || "No se pudo enviar el mensaje.");
+    conversationId = result.conversation_id; addBubble(result.reply, "assistant"); speak(result.reply); status(chatStatus, "");
+  } catch (error) { status(chatStatus, error.message || "Error de conexión."); }
+  finally { sendButton.disabled = false; messageInput.focus(); }
 });
-
 if (micButton) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) {
-    micButton.disabled = true;
-    micButton.title = "El dictado no está disponible en este navegador.";
-  } else {
-    const recognition = new Recognition();
-    recognition.lang = "es-ES";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    micButton.addEventListener("click", () => {
-      try { recognition.start(); status(chatStatus, "Te escucho..."); }
-      catch { status(chatStatus, "El micrófono ya está activo."); }
-    });
-    recognition.addEventListener("result", event => {
-      const transcript = event.results[0][0].transcript;
-      messageInput.value = [messageInput.value, transcript].filter(Boolean).join(" ").trim();
-      messageInput.focus();
-      status(chatStatus, "Dictado preparado. Pulsa Enviar cuando quieras.");
-    });
-    recognition.addEventListener("error", event => {
-      status(chatStatus, event.error === "not-allowed" ? "Da permiso al micrófono en el navegador." : "No se pudo reconocer la voz.");
-    });
-    recognition.addEventListener("end", () => {
-      if (chatStatus.textContent === "Te escucho...") status(chatStatus, "");
-    });
+  if (!Recognition) { micButton.disabled = true; micButton.title = "El dictado no está disponible en este navegador."; }
+  else {
+    const recognition = new Recognition(); recognition.lang = "es-ES"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+    micButton.addEventListener("click", () => { try { recognition.start(); status(chatStatus, "Te escucho..."); } catch { status(chatStatus, "El micrófono ya está activo."); } });
+    recognition.addEventListener("result", event => { messageInput.value = [messageInput.value, event.results[0][0].transcript].filter(Boolean).join(" ").trim(); messageInput.focus(); status(chatStatus, "Dictado preparado. Pulsa Enviar cuando quieras."); });
+    recognition.addEventListener("error", event => status(chatStatus, event.error === "not-allowed" ? "Da permiso al micrófono en el navegador." : "No se pudo reconocer la voz."));
+    recognition.addEventListener("end", () => { if (chatStatus.textContent === "Te escucho...") status(chatStatus, ""); });
   }
 }
-
 start();
