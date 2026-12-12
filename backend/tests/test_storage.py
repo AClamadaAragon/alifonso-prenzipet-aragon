@@ -43,3 +43,17 @@ def test_journal_versions_are_loaded_in_one_batch_and_current_is_selected():
 
     assert len(calls) == 2
     assert result[0]["current"]["body"] == "Primera página"
+
+
+def test_delete_all_journal_is_scoped_to_the_authenticated_owner():
+    store = Store.__new__(Store)
+    calls = []
+
+    async def fake_request(method, table, *, params=None, payload=None):
+        calls.append((method, table, params))
+        return []
+
+    store.request = fake_request
+    asyncio.run(store.delete_all_journal("user-42"))
+
+    assert calls == [("DELETE", "journal_entries", {"user_id": "eq.user-42"})]
