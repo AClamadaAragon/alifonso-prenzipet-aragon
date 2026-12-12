@@ -1,0 +1,11 @@
+{
+  "name": "Alifonso prenzipet D'ARAGÓN",
+  "short_name": "Alifonso",
+  "description": "Asistente virtual de historia y cultura aragonesa.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#17243a",
+  "lang": "es"
+}
