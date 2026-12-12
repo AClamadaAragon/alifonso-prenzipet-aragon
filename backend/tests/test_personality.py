@@ -55,6 +55,32 @@ def test_health_endpoint_is_public_and_reports_service():
     assert response.json()["status"] == "ok"
 
 
+def test_readiness_endpoint_rejects_missing_server_credentials(monkeypatch):
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    import app.main as main
+
+    monkeypatch.setattr(main, "get_settings", lambda: SimpleNamespace(
+        openai_api_key="", supabase_url="", supabase_anon_key="", supabase_service_role_key=""
+    ))
+    response = TestClient(main.app).get("/ready")
+    assert response.status_code == 503
+
+
+def test_readiness_endpoint_accepts_configured_server_credentials(monkeypatch):
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    import app.main as main
+
+    monkeypatch.setattr(main, "get_settings", lambda: SimpleNamespace(
+        openai_api_key="configured", supabase_url="https://example.supabase.co",
+        supabase_anon_key="public-key", supabase_service_role_key="server-secret"
+    ))
+    response = TestClient(main.app).get("/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+
+
 def test_modes_endpoint_lists_the_three_supported_modes():
     from fastapi.testclient import TestClient
     from app.main import app
