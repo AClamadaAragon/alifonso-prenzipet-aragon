@@ -179,8 +179,6 @@ async def delete_all_memories(user: AuthenticatedUser = Depends(current_user)):
 async def create_memory(body: MemoryCreate, user: AuthenticatedUser = Depends(current_user)):
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
     result = await Store().create_memory(user.id, body.title.strip(), body.content.strip(), body.sensitive, consented_at)
-    if body.sensitive:
-        await Store().request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_recuerdo_delicado", "granted": True, "details": {"memory_title": body.title.strip()}})
     return {"id": result, "created": True}
 
 
@@ -188,8 +186,6 @@ async def create_memory(body: MemoryCreate, user: AuthenticatedUser = Depends(cu
 async def add_memory_version(memory_id: UUID, body: MemoryVersion, user: AuthenticatedUser = Depends(current_user)):
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
     version = await Store().add_memory_version(user.id, str(memory_id), body.content.strip(), body.sensitive, consented_at)
-    if body.sensitive:
-        await Store().request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_version_delicada", "granted": True, "details": {"memory_id": str(memory_id)}})
     return {"version_no": version}
 
 
@@ -217,8 +213,6 @@ async def create_journal(body: JournalCreate, user: AuthenticatedUser = Depends(
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
     store = Store()
     result = await store.create_journal(user.id, body.category, body.title.strip(), body.body.strip(), body.sensitive, consented_at)
-    if body.sensitive:
-        await store.request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_entrada_delicada_en_diario", "granted": True, "details": {"journal_title": body.title.strip()}})
     return {"id": result, "created": True}
 
 
@@ -227,8 +221,6 @@ async def add_journal_version(entry_id: UUID, body: JournalVersion, user: Authen
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
     store = Store()
     version = await store.add_journal_version(user.id, str(entry_id), body.body.strip(), body.sensitive, consented_at)
-    if body.sensitive:
-        await store.request("POST", "consent_events", payload={"user_id": user.id, "purpose": "guardar_version_delicada_en_diario", "granted": True, "details": {"journal_entry_id": str(entry_id)}})
     return {"version_no": version}
 
 
