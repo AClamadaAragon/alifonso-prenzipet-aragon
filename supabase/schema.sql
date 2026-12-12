@@ -101,3 +101,100 @@ alter table public.consent_events enable row level security;
 alter table public.journal_entries enable row level security;
 alter table public.journal_versions enable row level security;
 alter table public.preferences enable row level security;
+
+
+-- Atomic versioned writes. These functions are intended for the backend service role.
+create or replace function public.create_memory_with_version(
+  p_user_id uuid, p_title text, p_content text,
+  p_sensitive boolean default false, p_consented_at timestamptz default null
+) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_id uuid; begin
+  if p_sensitive and p_consented_at is null then
+    raise exception 'Explicit consent is required for sensitive memories';
+  end if;
+  insert into public.memories(user_id,title,current_version_no)
+    values(p_user_id,p_title,1) returning id into v_id;
+  insert into public.memory_versions(memory_id,user_id,version_no,content,is_sensitive,consented_at)
+    values(v_id,p_user_id,1,p_content,p_sensitive,p_consented_at);
+  return v_id;
+end; $$;
+
+create or replace function public.add_memory_version(
+  p_user_id uuid, p_memory_id uuid, p_content text,
+  p_sensitive boolean default false, p_consented_at timestamptz default null
+) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_no integer; begin
+  if p_sensitive and p_consented_at is null then
+    raise exception 'Explicit consent is required for sensitive memories';
+  end if;
+  perform 1 from public.memories where id=p_memory_id and user_id=p_user_id for update;
+  if not found then raise exception 'Memory not found'; end if;
+  select coalesce(max(version_no),0)+1 into v_no from public.memory_versions
+    where memory_id=p_memory_id and user_id=p_user_id;
+  insert into public.memory_versions(memory_id,user_id,version_no,content,is_sensitive,consented_at)
+    values(p_memory_id,p_user_id,v_no,p_content,p_sensitive,p_consented_at);
+  update public.memories set current_version_no=v_no,updated_at=now()
+    where id=p_memory_id and user_id=p_user_id;
+  return v_no;
+end; $$;
+
+create or replace function public.select_memory_version(
+  p_user_id uuid, p_memory_id uuid, p_version_no integer
+) returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update public.memories m set current_version_no=p_version_no,updated_at=now()
+  where m.id=p_memory_id and m.user_id=p_user_id
+    and exists(select 1 from public.memory_versions v where v.memory_id=p_memory_id
+      and v.user_id=p_user_id and v.version_no=p_version_no);
+  return found;
+end; $$;
+
+create or replace function public.create_journal_with_version(
+  p_user_id uuid, p_category text, p_title text, p_body text
+) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_id uuid; begin
+  insert into public.journal_entries(user_id,category,title,current_version_no)
+    values(p_user_id,p_category,p_title,1) returning id into v_id;
+  insert into public.journal_versions(entry_id,user_id,version_no,body)
+    values(v_id,p_user_id,1,p_body);
+  return v_id;
+end; $$;
+
+create or replace function public.add_journal_version(
+  p_user_id uuid, p_entry_id uuid, p_body text
+) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_no integer; begin
+  perform 1 from public.journal_entries where id=p_entry_id and user_id=p_user_id for update;
+  if not found then raise exception 'Journal entry not found'; end if;
+  select coalesce(max(version_no),0)+1 into v_no from public.journal_versions
+    where entry_id=p_entry_id and user_id=p_user_id;
+  insert into public.journal_versions(entry_id,user_id,version_no,body)
+    values(p_entry_id,p_user_id,v_no,p_body);
+  update public.journal_entries set current_version_no=v_no,updated_at=now()
+    where id=p_entry_id and user_id=p_user_id;
+  return v_no;
+end; $$;
+
+create or replace function public.select_journal_version(
+  p_user_id uuid, p_entry_id uuid, p_version_no integer
+) returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update public.journal_entries e set current_version_no=p_version_no,updated_at=now()
+  where e.id=p_entry_id and e.user_id=p_user_id
+    and exists(select 1 from public.journal_versions v where v.entry_id=p_entry_id
+      and v.user_id=p_user_id and v.version_no=p_version_no);
+  return found;
+end; $$;
+
+revoke all on function public.create_memory_with_version(uuid,text,text,boolean,timestamptz) from public, anon, authenticated;
+revoke all on function public.add_memory_version(uuid,uuid,text,boolean,timestamptz) from public, anon, authenticated;
+revoke all on function public.select_memory_version(uuid,uuid,integer) from public, anon, authenticated;
+revoke all on function public.create_journal_with_version(uuid,text,text,text) from public, anon, authenticated;
+revoke all on function public.add_journal_version(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.select_journal_version(uuid,uuid,integer) from public, anon, authenticated;
+grant execute on function public.create_memory_with_version(uuid,text,text,boolean,timestamptz) to service_role;
+grant execute on function public.add_memory_version(uuid,uuid,text,boolean,timestamptz) to service_role;
+grant execute on function public.select_memory_version(uuid,uuid,integer) to service_role;
+grant execute on function public.create_journal_with_version(uuid,text,text,text) to service_role;
+grant execute on function public.add_journal_version(uuid,uuid,text) to service_role;
+grant execute on function public.select_journal_version(uuid,uuid,integer) to service_role;
