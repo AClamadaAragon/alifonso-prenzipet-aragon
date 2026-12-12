@@ -29,3 +29,17 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:var(--panel2);colo
 .status{min-height:22px;color:var(--gold);font-size:13px}
 footer{text-align:center;color:#8391a5;font-size:11px;padding:30px 0 4px}footer span{color:var(--gold)}
 @media(max-width:480px){.shell{padding:14px 13px calc(18px + env(safe-area-inset-bottom))}.auth-panel{margin-top:8vh;padding:20px}.welcome{padding:18px}.portrait-placeholder{flex-basis:82px;height:110px}.toolbar{flex-wrap:wrap}.messages{max-height:50vh}.composer{gap:7px}.composer button{padding:11px}}
+
+.workspace-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.workspace-tabs button.selected{background:var(--gold);color:#1b2432;border-color:var(--gold)}
+.workspace{margin:12px 0 18px}
+.workspace form{margin:14px 0}
+.workspace form>button{margin-top:14px}
+.checkline{display:flex;align-items:center;gap:9px;margin:10px 0}
+.checkline input{width:auto;accent-color:var(--gold)}
+.record-list{display:grid;gap:12px;margin-top:18px}
+.record-card{border:1px solid var(--line);background:#111d2d;border-radius:14px;padding:14px}
+.record-card h3{font:600 17px Georgia,serif;color:var(--gold);margin:0 0 4px}
+.record-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.record-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.record-controls button{font-size:12px;padding:8px 10px}
