@@ -16,7 +16,7 @@ No pegues claves privadas en GitHub, en este documento ni en conversaciones. Las
 1. Abre el proyecto Supabase.
 2. En SQL Editor, revisa y ejecuta `supabase/schema.sql`.
 3. En Authentication, habilita Email y define si exigirás confirmación de correo.
-4. Cuando tengas el dominio HTTPS de Render, añádelo a las URL permitidas de redirección de Authentication para que funcionen la confirmación y la recuperación de contraseña.
+4. En Authentication > URL Configuration, establece la URL HTTPS final como Site URL y añádela también a Redirect URLs (incluida la ruta raíz `/`) para que funcionen la confirmación y la recuperación de contraseña.
 5. Copia Project URL y la clave publicable/anon para la configuración del servidor.
 6. Conserva la clave service_role exclusivamente como secreto del backend.
 
@@ -32,8 +32,8 @@ El esquema crea las tablas, activa RLS y añade funciones transaccionales para c
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
-4. Espera a que el despliegue termine y comprueba `https://TU-DOMINIO/health`.
-5. Abre `https://TU-DOMINIO/`. La interfaz debe mostrar el acceso de usuario.
+4. Espera a que el despliegue termine. Render asigna un dominio `onrender.com` y gestiona automáticamente el certificado TLS; comprueba `https://TU-DOMINIO/health`. Si usas dominio propio, añádelo en Settings > Custom Domains y configura el DNS que indique Render antes de cambiar la Site URL de Supabase.
+5. Abre `https://TU-DOMINIO/`. La interfaz debe mostrar el acceso de usuario. No compartas la URL HTTP ni desactives la protección HTTPS.
 
 La clave service_role tiene privilegios elevados. Debe permanecer únicamente en Render y las consultas del backend deben seguir filtradas por el identificador autenticado del usuario.
 
