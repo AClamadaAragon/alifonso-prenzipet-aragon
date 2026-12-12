@@ -61,6 +61,8 @@ def test_modes_endpoint_lists_the_three_supported_modes():
 
     response = TestClient(app).get("/api/modes")
     assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
     assert {item["id"] for item in response.json()} == {"conversation", "explorer", "learning"}
 
 
