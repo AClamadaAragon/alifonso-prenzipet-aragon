@@ -112,6 +112,10 @@ class Store:
     async def delete_journal(self, user_id: str, entry_id: str):
         return await self.request("DELETE", "journal_entries", params={"id": f"eq.{entry_id}", "user_id": f"eq.{user_id}"})
 
+    async def delete_all_journal(self, user_id: str):
+        """Delete only the authenticated user's journal entries; versions cascade via FK."""
+        return await self.request("DELETE", "journal_entries", params={"user_id": f"eq.{user_id}"})
+
     async def get_preferences(self, user_id: str):
         rows = await self.request("GET", "preferences", params={"user_id": f"eq.{user_id}", "select": "*"})
         if rows: return rows[0]
