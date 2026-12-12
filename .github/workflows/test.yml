@@ -32,3 +32,5 @@ jobs:
           node-version: "22"
       - name: Check browser JavaScript syntax
         run: node --input-type=module --check < app/static/app.js
+      - name: Build production container
+        run: docker build -t alifonso-backend -f Dockerfile .
