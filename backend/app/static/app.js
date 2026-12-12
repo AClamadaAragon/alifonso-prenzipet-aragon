@@ -171,7 +171,10 @@ async function start() {
     supabase = createClient(config.supabase_url, config.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     const { data: { session } } = await supabase.auth.getSession();
     showAuthenticated(Boolean(session));
-    supabase.auth.onAuthStateChange((_event, sessionNow) => showAuthenticated(Boolean(sessionNow)));
+    supabase.auth.onAuthStateChange((event, sessionNow) => {
+      showAuthenticated(Boolean(sessionNow));
+      if (event === "PASSWORD_RECOVERY") $("#recovery-form").classList.remove("hidden");
+    });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
   } catch (error) { status(authStatus, error.message || "No se pudo iniciar la aplicación."); }
 }
@@ -179,6 +182,19 @@ authForm.addEventListener("submit", async event => {
   event.preventDefault(); status(authStatus, "Comprobando acceso...");
   const { error } = await supabase.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
   status(authStatus, error ? error.message : "Sesión iniciada.");
+});
+$("#recover-btn").addEventListener("click", async () => {
+  const email = $("#email").value.trim();
+  if (!email) { status(authStatus, "Escribe primero tu correo electrónico."); return; }
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/" });
+  status(authStatus, error ? error.message : "Te hemos enviado un enlace para restablecer la contraseña. Revisa tu correo.");
+});
+$("#save-password-btn").addEventListener("click", async () => {
+  const password = $("#new-password").value;
+  if (password.length < 8) { status(authStatus, "La nueva contraseña debe tener al menos 8 caracteres."); return; }
+  const { error } = await supabase.auth.updateUser({ password });
+  status(authStatus, error ? error.message : "Contraseña actualizada correctamente.");
+  if (!error) $("#recovery-form").classList.add("hidden");
 });
 $("#signup-btn").addEventListener("click", async () => {
   status(authStatus, "Creando tu cuenta...");
