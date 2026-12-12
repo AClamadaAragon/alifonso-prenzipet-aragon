@@ -37,7 +37,11 @@ El esquema crea las tablas, activa RLS y añade funciones transaccionales para c
 
 La clave service_role tiene privilegios elevados. Debe permanecer únicamente en Render y las consultas del backend deben seguir filtradas por el identificador autenticado del usuario.
 
-## 3. Instalar y compartir en Android
+## 3. Retrato oficial
+
+La interfaz ya apunta a `/static/alifonso-original.png`. El retrato maestro se ha extraído de `Ficha_tecnica_Alifonso.pdf` conservando su canal alfa. Antes de desplegar, añade el archivo `alifonso-original.png` en `backend/app/static/` del repositorio. Si el archivo aún no está publicado, la interfaz mostrará un aviso y la aplicación seguirá funcionando.
+
+## 4. Instalar y compartir en Android
 
 Una vez que el servicio esté desplegado con HTTPS:
 1. Abre la URL final en Chrome para Android.
@@ -47,7 +51,7 @@ Una vez que el servicio esté desplegado con HTTPS:
 
 La PWA ya incluye manifiesto, icono SVG y service worker. La instalación PWA no es un APK independiente: necesita conexión a Internet para conversar con el backend.
 
-## 4. APK Android
+## 5. APK Android
 
 No se incluye un APK firmado en este repositorio. Para compilar una aplicación Android compartible hay que fijar primero el dominio HTTPS definitivo y firmar el paquete con una clave Android propiedad del titular. No se debe fabricar una APK que apunte a un dominio provisional ni distribuir una compilación de depuración como versión final.
 
@@ -55,4 +59,4 @@ No se incluye un APK firmado en este repositorio. Para compilar una aplicación 
 
 Disponible en el repositorio: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura mediante la voz disponible en el navegador; API autenticada para crear manualmente, consultar, versionar, seleccionar y borrar recuerdos y entradas del diario; los recuerdos no delicados vigentes se usan como contexto de conversación, mientras que los delicados no se inyectan automáticamente; consentimiento expreso para recuerdos y entradas delicadas; exportación de ambos archivos en JSON.
 
-Pendiente de validar o implementar: despliegue real, ejecución del SQL actualizado, configuración de secretos y pruebas en producción; controles de preferencias y privacidad más completos en la interfaz; la preferencia de idioma (automático, castellano o aragonés) y el borrado completo confirmado del diario ya están disponibles en el código; memoria automática asistida con revisión/consentimiento; voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas, integración del retrato maestro y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
+Pendiente de validar o implementar: ejecución del SQL actualizado en el proyecto real, configuración de secretos en Render y pruebas en producción; controles de preferencias y privacidad más completos en la interfaz; la preferencia de idioma (automático, castellano o aragonés) y el borrado completo confirmado del diario ya están disponibles en el código; memoria automática asistida con revisión/consentimiento; voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas, publicación del archivo del retrato maestro en el repositorio y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
