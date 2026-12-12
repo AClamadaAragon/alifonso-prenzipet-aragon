@@ -52,6 +52,6 @@ No se incluye un APK firmado en este repositorio. Para compilar una aplicación 
 
 ## Estado de funciones
 
-Disponible en el repositorio: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura mediante la voz disponible en el navegador; API autenticada para crear, consultar, versionar, seleccionar y borrar recuerdos y entradas del diario; consentimiento expreso para recuerdos marcados como delicados; exportación de recuerdos en JSON.
+Disponible en el repositorio: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura mediante la voz disponible en el navegador; API autenticada para crear manualmente, consultar, versionar, seleccionar y borrar recuerdos y entradas del diario; los recuerdos no delicados vigentes se usan como contexto de conversación, mientras que los delicados no se inyectan automáticamente; consentimiento expreso para recuerdos y entradas delicadas; exportación de ambos archivos en JSON.
 
 Pendiente de validar o implementar: despliegue real, ejecución del SQL actualizado, configuración de secretos, pruebas en producción, recuperación/exportación completa del diario, controles de privacidad completos en la interfaz, memoria automática asistida con revisión/consentimiento, voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
