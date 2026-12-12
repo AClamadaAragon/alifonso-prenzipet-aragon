@@ -133,6 +133,12 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     memory_lines = [f"{m['title']}: {m['current']['content']}" for m in memories if m.get("current") and not m["current"].get("is_sensitive")]
     memory_context = "\n".join(memory_lines)[:6000]
     instructions = instructions_for_mode(body.mode)
+    preferences = await store.get_preferences(user.id)
+    language = preferences.get("language", "auto")
+    if language == "es":
+        instructions += "\n\nPreferencia de idioma: responde siempre en castellano de España, salvo que la persona pida expresamente otro idioma."
+    elif language == "an":
+        instructions += "\n\nPreferencia de idioma: responde en aragonés altoaragonés cuando sea posible; si una expresión no es segura, prioriza la claridad y no inventes formas."
     if memory_context:
         instructions += "\n\nContexto de recuerdos no delicados guardados por la persona (úsalos con discreción y nunca los presentes como infalibles):\n" + memory_context
     try:
