@@ -59,10 +59,16 @@ class Store:
 
     async def list_memories(self, user_id: str):
         rows = await self.request("GET", "memories", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,title,current_version_no,created_at,updated_at", "order": "updated_at.desc", "limit": "100"})
+        if not rows:
+            return []
+        memory_ids = ",".join(row["id"] for row in rows)
+        versions = await self.request("GET", "memory_versions", params={"memory_id": f"in.({memory_ids})", "user_id": f"eq.{user_id}", "select": "memory_id,version_no,content,is_sensitive,consented_at,created_at", "order": "version_no.desc", "limit": str(len(rows) * 50)})
+        grouped = {}
+        for version in versions:
+            grouped.setdefault(version["memory_id"], []).append(version)
         for row in rows:
-            versions = await self.request("GET", "memory_versions", params={"memory_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,content,is_sensitive,consented_at,created_at", "order": "version_no.desc", "limit": "50"})
-            row["versions"] = versions
-            row["current"] = next((v for v in versions if v["version_no"] == row["current_version_no"]), None)
+            row["versions"] = grouped.get(row["id"], [])
+            row["current"] = next((v for v in row["versions"] if v["version_no"] == row["current_version_no"]), None)
         return rows
 
     async def create_memory(self, user_id: str, title: str, content: str, sensitive: bool, consented_at: str | None):
@@ -81,11 +87,17 @@ class Store:
         return await self.request("DELETE", "memories", params={"user_id": f"eq.{user_id}"})
 
     async def list_journal(self, user_id: str):
-        rows = await self.request("GET", "journal_entries", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,category,title,current_version_no,created_at,updated_at", "order": "updated_at.desc"})
+        rows = await self.request("GET", "journal_entries", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,category,title,current_version_no,created_at,updated_at", "order": "updated_at.desc", "limit": "100"})
+        if not rows:
+            return []
+        entry_ids = ",".join(row["id"] for row in rows)
+        versions = await self.request("GET", "journal_versions", params={"entry_id": f"in.({entry_ids})", "user_id": f"eq.{user_id}", "select": "entry_id,version_no,body,is_sensitive,consented_at,created_at", "order": "version_no.desc", "limit": str(len(rows) * 50)})
+        grouped = {}
+        for version in versions:
+            grouped.setdefault(version["entry_id"], []).append(version)
         for row in rows:
-            versions = await self.request("GET", "journal_versions", params={"entry_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,body,is_sensitive,consented_at,created_at", "order": "version_no.desc"})
-            row["versions"] = versions
-            row["current"] = next((v for v in versions if v["version_no"] == row["current_version_no"]), None)
+            row["versions"] = grouped.get(row["id"], [])
+            row["current"] = next((v for v in row["versions"] if v["version_no"] == row["current_version_no"]), None)
         return rows
 
     async def create_journal(self, user_id: str, category: str, title: str, body: str, sensitive: bool, consented_at: str | None):
