@@ -4,13 +4,16 @@ Asistente virtual conversacional inspirado en la historia y cultura de Aragón.
 
 ## Estado del repositorio
 
-Este repositorio contiene una primera versión de backend que ya incorpora:
-- API FastAPI con comprobación de salud y listado de modos.
-- Autenticación de sesiones mediante Supabase Auth (token Bearer).
-- Endpoint de conversación con OpenAI Responses API.
-- Persistencia de conversaciones y mensajes en Supabase.
-- Esquema SQL inicial para conversaciones, memoria versionada, diario, consentimientos y preferencias.
-- Plantilla de despliegue para Render y pruebas de personalidad.
+Este repositorio contiene una primera versión PWA/backend que incorpora en código:
+- Interfaz móvil PWA con registro e inicio de sesión mediante Supabase Auth.
+- API FastAPI con comprobación de salud, tres modos y conversación mediante OpenAI Responses API.
+- Persistencia y recuperación del historial de conversaciones.
+- Panel Mi memoria: crear, consultar, añadir versiones, elegir versión vigente, borrar y exportar recuerdos.
+- Diario del príncipe: cinco categorías, versiones, selección de versión vigente, borrado y exportación.
+- Consentimiento expreso y fechado para recuerdos y entradas del diario marcados como delicados.
+- Preferencias privadas en la API, esquema SQL con RLS y operaciones transaccionales versionadas.
+- Dictado y lectura mediante las capacidades de voz disponibles en el navegador.
+- Plantilla de despliegue Render, Dockerfile y workflow de comprobaciones.
 
 **No está desplegado ni configurado todavía.** Para activar el chat hacen falta un proyecto Supabase con el esquema aplicado, credenciales de servidor y una clave de OpenAI API. No se han añadido claves reales al repositorio.
 
@@ -48,7 +51,7 @@ El esquema inicial está en `supabase/schema.sql`. Debe revisarse y ejecutarse e
 
 El backend valida el token del usuario con Supabase Auth y filtra todas las operaciones de datos por su identificador. La clave service-role permite omitir RLS, por lo que su protección depende de mantenerla exclusivamente en el servidor y de conservar los filtros de propietario en cada consulta.
 
-La memoria duradera y el Diario del príncipe tienen tablas separadas del historial de chat. El esquema prepara el versionado y exige consentimiento fechado para versiones marcadas como sensibles. Las operaciones de gestión de memoria y diario aún deben implementarse antes de utilizar esas tablas.
+La memoria duradera y el Diario del príncipe tienen tablas separadas del historial de chat. El esquema incluye operaciones transaccionales de versionado y exige consentimiento fechado para versiones marcadas como sensibles. Ejecuta el esquema SQL actualizado antes de desplegar; las funciones de API ya están incorporadas, pero aún deben probarse con tu proyecto Supabase real.
 
 ## Comportamiento del personaje
 
@@ -68,4 +71,4 @@ pytest
 
 ## Funciones todavía pendientes
 
-No están implementadas ni deben darse por operativas: registro visual de usuario, interfaz PWA conectada, gestión completa de memoria y diario, exportación y borrado desde panel, voz bidireccional, sincronización labial/Live2D, notificaciones y despliegue de producción.
+El repositorio no equivale todavía a una aplicación publicada. Falta aplicar el SQL actualizado en tu Supabase, configurar los secretos privados, desplegar en Render y verificar el servicio con sesiones reales. La voz actual es síntesis/recognition del navegador, no una voz masculina personalizada ni conversación de audio en tiempo real. También quedan pendientes la memoria automática asistida con revisión y consentimiento, controles completos de privacidad en pantalla, notificaciones autorizadas, retrato maestro, sincronización labial/Live2D y APK Android firmado. No se afirma que las pruebas automáticas hayan pasado: el workflow todavía no ha devuelto ejecuciones visibles.
