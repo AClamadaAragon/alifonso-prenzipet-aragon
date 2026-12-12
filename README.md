@@ -9,6 +9,7 @@ Este repositorio contiene una primera versión PWA/backend que incorpora en cód
 - API FastAPI con comprobación de salud, tres modos y conversación mediante OpenAI Responses API.
 - Persistencia y recuperación del historial de conversaciones; las respuestas se solicitan a OpenAI con `store=false` para no conservarlas como objetos de respuesta en ese servicio.
 - Cabeceras de seguridad HTTP y respuestas API marcadas como `no-store`.
+- Lectura por lotes de versiones de memoria y diario para reducir llamadas a la base de datos.
 - Panel Mi memoria: crear manualmente, consultar, añadir versiones, elegir versión vigente, borrar y exportar recuerdos. Los recuerdos no delicados vigentes se incorporan como contexto de conversación; los delicados quedan excluidos del contexto automático.
 - Diario del príncipe: cinco categorías, versiones, selección de versión vigente, borrado y exportación.
 - Consentimiento expreso y fechado para recuerdos y entradas del diario marcados como delicados.
