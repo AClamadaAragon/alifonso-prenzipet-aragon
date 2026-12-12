@@ -116,6 +116,10 @@ declare v_id uuid; begin
     values(p_user_id,p_title,1) returning id into v_id;
   insert into public.memory_versions(memory_id,user_id,version_no,content,is_sensitive,consented_at)
     values(v_id,p_user_id,1,p_content,p_sensitive,p_consented_at);
+  if p_sensitive then
+    insert into public.consent_events(user_id,purpose,granted,details)
+      values(p_user_id,'guardar_recuerdo_delicado',true,jsonb_build_object('memory_title',p_title));
+  end if;
   return v_id;
 end; $$;
 
@@ -133,6 +137,10 @@ declare v_no integer; begin
     where memory_id=p_memory_id and user_id=p_user_id;
   insert into public.memory_versions(memory_id,user_id,version_no,content,is_sensitive,consented_at)
     values(p_memory_id,p_user_id,v_no,p_content,p_sensitive,p_consented_at);
+  if p_sensitive then
+    insert into public.consent_events(user_id,purpose,granted,details)
+      values(p_user_id,'guardar_version_delicada',true,jsonb_build_object('memory_id',p_memory_id));
+  end if;
   update public.memories set current_version_no=v_no,updated_at=now()
     where id=p_memory_id and user_id=p_user_id;
   return v_no;
@@ -236,6 +244,10 @@ declare v_id uuid; begin
     values(p_user_id,p_category,p_title,1) returning id into v_id;
   insert into public.journal_versions(entry_id,user_id,version_no,body,is_sensitive,consented_at)
     values(v_id,p_user_id,1,p_body,p_sensitive,p_consented_at);
+  if p_sensitive then
+    insert into public.consent_events(user_id,purpose,granted,details)
+      values(p_user_id,'guardar_entrada_delicada_en_diario',true,jsonb_build_object('journal_title',p_title));
+  end if;
   return v_id;
 end; $$;
 
@@ -251,6 +263,10 @@ declare v_no integer; begin
     where entry_id=p_entry_id and user_id=p_user_id;
   insert into public.journal_versions(entry_id,user_id,version_no,body,is_sensitive,consented_at)
     values(p_entry_id,p_user_id,v_no,p_body,p_sensitive,p_consented_at);
+  if p_sensitive then
+    insert into public.consent_events(user_id,purpose,granted,details)
+      values(p_user_id,'guardar_version_delicada_en_diario',true,jsonb_build_object('journal_entry_id',p_entry_id));
+  end if;
   update public.journal_entries set current_version_no=v_no,updated_at=now()
     where id=p_entry_id and user_id=p_user_id;
   return v_no;
