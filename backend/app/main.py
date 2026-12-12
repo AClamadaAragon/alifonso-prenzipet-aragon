@@ -18,6 +18,18 @@ app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", v
 STATIC_DIR = Path(__file__).parent / "static"
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 class ModeInfo(BaseModel):
     id: str
     description: str
