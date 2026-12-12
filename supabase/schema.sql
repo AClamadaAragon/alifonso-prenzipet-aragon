@@ -85,7 +85,7 @@ create table if not exists public.journal_versions (
 -- current_version_no is intentionally validated by a future atomic journal RPC.
 create table if not exists public.preferences (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  auto_save_non_sensitive boolean not null default true,
+  auto_save_non_sensitive boolean not null default false,
   quiet_hours jsonb not null default '{}'::jsonb,
   language text not null default 'auto',
   updated_at timestamptz not null default now()
@@ -260,3 +260,6 @@ revoke all on function public.create_journal_with_version(uuid,text,text,text,bo
 revoke all on function public.add_journal_version(uuid,uuid,text,boolean,timestamptz) from public, anon, authenticated;
 grant execute on function public.create_journal_with_version(uuid,text,text,text,boolean,timestamptz) to service_role;
 grant execute on function public.add_journal_version(uuid,uuid,text,boolean,timestamptz) to service_role;
+
+-- Keep automatic memory capture disabled until its review-and-consent workflow is live.
+alter table public.preferences alter column auto_save_non_sensitive set default false;
