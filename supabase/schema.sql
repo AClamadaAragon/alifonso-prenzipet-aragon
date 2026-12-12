@@ -107,7 +107,7 @@ alter table public.preferences enable row level security;
 create or replace function public.create_memory_with_version(
   p_user_id uuid, p_title text, p_content text,
   p_sensitive boolean default false, p_consented_at timestamptz default null
-) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+) returns uuid language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_id uuid; begin
   if p_sensitive and p_consented_at is null then
     raise exception 'Explicit consent is required for sensitive memories';
@@ -126,7 +126,7 @@ end; $$;
 create or replace function public.add_memory_version(
   p_user_id uuid, p_memory_id uuid, p_content text,
   p_sensitive boolean default false, p_consented_at timestamptz default null
-) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+) returns integer language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_no integer; begin
   if p_sensitive and p_consented_at is null then
     raise exception 'Explicit consent is required for sensitive memories';
@@ -148,7 +148,7 @@ end; $$;
 
 create or replace function public.select_memory_version(
   p_user_id uuid, p_memory_id uuid, p_version_no integer
-) returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+) returns boolean language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 begin
   update public.memories m set current_version_no=p_version_no,updated_at=now()
   where m.id=p_memory_id and m.user_id=p_user_id
@@ -159,7 +159,7 @@ end; $$;
 
 create or replace function public.create_journal_with_version(
   p_user_id uuid, p_category text, p_title text, p_body text
-) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+) returns uuid language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_id uuid; begin
   insert into public.journal_entries(user_id,category,title,current_version_no)
     values(p_user_id,p_category,p_title,1) returning id into v_id;
@@ -170,7 +170,7 @@ end; $$;
 
 create or replace function public.add_journal_version(
   p_user_id uuid, p_entry_id uuid, p_body text
-) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+) returns integer language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_no integer; begin
   perform 1 from public.journal_entries where id=p_entry_id and user_id=p_user_id for update;
   if not found then raise exception 'Journal entry not found'; end if;
@@ -185,7 +185,7 @@ end; $$;
 
 create or replace function public.select_journal_version(
   p_user_id uuid, p_entry_id uuid, p_version_no integer
-) returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+) returns boolean language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 begin
   update public.journal_entries e set current_version_no=p_version_no,updated_at=now()
   where e.id=p_entry_id and e.user_id=p_user_id
@@ -237,7 +237,7 @@ drop function if exists public.add_journal_version(uuid,uuid,text);
 create or replace function public.create_journal_with_version(
   p_user_id uuid, p_category text, p_title text, p_body text,
   p_sensitive boolean default false, p_consented_at timestamptz default null
-) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+) returns uuid language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_id uuid; begin
   if p_sensitive and p_consented_at is null then raise exception 'Explicit consent is required'; end if;
   insert into public.journal_entries(user_id,category,title,current_version_no)
@@ -254,7 +254,7 @@ end; $$;
 create or replace function public.add_journal_version(
   p_user_id uuid, p_entry_id uuid, p_body text,
   p_sensitive boolean default false, p_consented_at timestamptz default null
-) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+) returns integer language plpgsql security definer set search_path = pg_catalog, public, pg_temp as $$
 declare v_no integer; begin
   if p_sensitive and p_consented_at is null then raise exception 'Explicit consent is required'; end if;
   perform 1 from public.journal_entries where id=p_entry_id and user_id=p_user_id for update;
