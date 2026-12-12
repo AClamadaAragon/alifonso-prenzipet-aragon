@@ -130,6 +130,16 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode)
 
 
+@app.get("/api/conversations", tags=["assistant"])
+async def conversations(user: AuthenticatedUser = Depends(current_user)):
+    return await Store().list_conversations(user.id)
+
+
+@app.get("/api/conversations/{conversation_id}/messages", tags=["assistant"])
+async def conversation_messages(conversation_id: UUID, user: AuthenticatedUser = Depends(current_user)):
+    return await Store().get_messages_for_display(user.id, str(conversation_id))
+
+
 @app.get("/api/memories", tags=["memory"])
 async def memories(user: AuthenticatedUser = Depends(current_user)):
     return await Store().list_memories(user.id)
