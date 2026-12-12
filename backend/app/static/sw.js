@@ -1,4 +1,4 @@
-const CACHE = "alifonso-shell-v6";
+const CACHE = "alifonso-shell-v7";
 const SHELL = ["/", "/static/styles.css", "/static/app.js", "/static/manifest.webmanifest", "/static/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
