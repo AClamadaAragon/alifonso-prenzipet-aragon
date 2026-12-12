@@ -100,6 +100,21 @@ async def health() -> dict[str, str]:
     return {"status": "ok", "service": "alifonso-backend"}
 
 
+@app.get("/ready", tags=["system"])
+async def readiness() -> dict[str, str]:
+    """Render readiness check: do not report ready until required secrets exist."""
+    settings = get_settings()
+    required = (
+        settings.openai_api_key,
+        settings.supabase_url,
+        settings.supabase_anon_key,
+        settings.supabase_service_role_key,
+    )
+    if not all(required):
+        raise HTTPException(status_code=503, detail="El servicio aún no tiene todas sus credenciales configuradas.")
+    return {"status": "ready", "service": "alifonso-backend"}
+
+
 @app.get("/api/config", tags=["system"])
 async def public_config() -> dict[str, str]:
     settings = get_settings()
