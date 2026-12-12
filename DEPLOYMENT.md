@@ -16,7 +16,8 @@ No pegues claves privadas en GitHub, en este documento ni en conversaciones. Las
 1. Abre el proyecto Supabase.
 2. En SQL Editor, revisa y ejecuta `supabase/schema.sql`.
 3. En Authentication, habilita Email y define si exigirás confirmación de correo.
-4. Copia Project URL y la clave publicable/anon para la configuración del servidor.
+4. Cuando tengas el dominio HTTPS de Render, añádelo a las URL permitidas de redirección de Authentication para que funcionen la confirmación y la recuperación de contraseña.
+5. Copia Project URL y la clave publicable/anon para la configuración del servidor.
 5. Conserva la clave service_role exclusivamente como secreto del backend.
 
 El esquema crea las tablas, activa RLS y añade funciones transaccionales para conservar versiones de recuerdos y del diario. Ejecuta el archivo completo una sola vez en el SQL Editor; si ya ejecutaste una versión anterior, vuelve a ejecutar el archivo actualizado para crear las funciones y el disparador que mantiene las fechas de conversación.
