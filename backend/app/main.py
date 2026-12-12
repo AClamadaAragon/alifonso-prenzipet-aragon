@@ -1,5 +1,9 @@
-"""Authenticated conversational API for Alifonso."""
+"""Authenticated conversational API and same-origin PWA for Alifonso."""
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
@@ -8,7 +12,8 @@ from .config import get_settings
 from .personality import CHARACTER_NAME, MODES, instructions_for_mode
 from .storage import Store
 
-app = FastAPI(title=CHARACTER_NAME, description="API conversacional inicial de Alifonso.", version="0.2.0")
+app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.3.0")
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 class ModeInfo(BaseModel):
@@ -28,14 +33,23 @@ class ChatResponse(BaseModel):
     mode: str
 
 
-@app.get("/", tags=["system"])
-async def root() -> dict[str, str]:
-    return {"name": CHARACTER_NAME, "status": "backend-initial", "message": "API disponible. Consulta /health y /docs."}
+@app.get("/", include_in_schema=False)
+async def home():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health", tags=["system"])
 async def health() -> dict[str, str]:
     return {"status": "ok", "service": "alifonso-backend"}
+
+
+@app.get("/api/config", tags=["system"])
+async def public_config() -> dict[str, str]:
+    """Only public Supabase client settings are exposed; never return server secrets."""
+    settings = get_settings()
+    if not settings.supabase_url or not settings.supabase_anon_key:
+        raise HTTPException(status_code=503, detail="La aplicación aún no está configurada.")
+    return {"supabase_url": settings.supabase_url, "supabase_anon_key": settings.supabase_anon_key}
 
 
 @app.get("/api/modes", response_model=list[ModeInfo], tags=["assistant"])
@@ -78,3 +92,6 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
 
     await store.add_message(user.id, conversation_id, "assistant", reply)
     return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode)
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
