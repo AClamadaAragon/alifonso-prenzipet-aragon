@@ -129,6 +129,7 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
             instructions=instructions,
             input=[{"role": row["role"], "content": row["content"]} for row in rows],
             max_output_tokens=1200,
+            store=False,
         )
         reply = (result.output_text or "").strip()
         if not reply:
@@ -241,6 +242,8 @@ async def preferences(user: AuthenticatedUser = Depends(current_user)):
 @app.patch("/api/preferences", tags=["preferences"])
 async def update_preferences(body: PreferencesUpdate, user: AuthenticatedUser = Depends(current_user)):
     values = body.model_dump(exclude_unset=True, exclude_none=True)
+    if values.get("auto_save_non_sensitive") is True:
+        raise HTTPException(status_code=409, detail="El guardado automático aún no está disponible; los recuerdos se guardan manualmente.")
     return await Store().update_preferences(user.id, values)
 
 
