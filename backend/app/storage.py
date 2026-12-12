@@ -58,9 +58,9 @@ class Store:
         await self.request("POST", "messages", payload={"user_id": user_id, "conversation_id": conversation_id, "role": role, "content": content})
 
     async def list_memories(self, user_id: str):
-        rows = await self.request("GET", "memories", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,title,current_version_no,created_at,updated_at", "order": "updated_at.desc"})
+        rows = await self.request("GET", "memories", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,title,current_version_no,created_at,updated_at", "order": "updated_at.desc", "limit": "100"})
         for row in rows:
-            versions = await self.request("GET", "memory_versions", params={"memory_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,content,is_sensitive,consented_at,created_at", "order": "version_no.desc"})
+            versions = await self.request("GET", "memory_versions", params={"memory_id": f"eq.{row['id']}", "user_id": f"eq.{user_id}", "select": "version_no,content,is_sensitive,consented_at,created_at", "order": "version_no.desc", "limit": "50"})
             row["versions"] = versions
             row["current"] = next((v for v in versions if v["version_no"] == row["current_version_no"]), None)
         return rows
