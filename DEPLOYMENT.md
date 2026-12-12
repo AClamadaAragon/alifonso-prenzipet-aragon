@@ -19,7 +19,7 @@ No pegues claves privadas en GitHub, en este documento ni en conversaciones. Las
 4. Copia Project URL y la clave publicable/anon para la configuración del servidor.
 5. Conserva la clave service_role exclusivamente como secreto del backend.
 
-El esquema crea las tablas iniciales. La gestión completa de recuerdos versionados y del Diario del príncipe todavía no está expuesta por endpoints; no debe anunciarse como función terminada.
+El esquema crea las tablas, activa RLS y añade funciones transaccionales para conservar versiones de recuerdos y del diario. Ejecuta el archivo completo una sola vez en el SQL Editor; si ya ejecutaste una versión anterior, vuelve a ejecutar el archivo actualizado para crear las funciones y el disparador que mantiene las fechas de conversación.
 
 ## 2. Desplegar en Render
 
@@ -52,6 +52,6 @@ No se incluye un APK firmado en este repositorio. Para compilar una aplicación 
 
 ## Estado de funciones
 
-Disponible en código: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura en voz del navegador.
+Disponible en el repositorio: interfaz PWA, alta/inicio de sesión Supabase, conversación backend con OpenAI, persistencia de mensajes, tres modos, dictado y lectura mediante la voz disponible en el navegador; API autenticada para crear, consultar, versionar, seleccionar y borrar recuerdos y entradas del diario; consentimiento expreso para recuerdos marcados como delicados; exportación de recuerdos en JSON.
 
-Pendiente de completar y probar: despliegue real, gestión de memoria y Diario del príncipe, exportación/borrado desde interfaz, voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas y APK firmado.
+Pendiente de validar o implementar: despliegue real, ejecución del SQL actualizado, configuración de secretos, pruebas en producción, recuperación/exportación completa del diario, controles de privacidad completos en la interfaz, memoria automática asistida con revisión/consentimiento, voz natural bidireccional, sincronización labial/Live2D, notificaciones autorizadas y APK firmado. La voz actual es la del sistema del navegador, no una voz personalizada de Alifonso.
