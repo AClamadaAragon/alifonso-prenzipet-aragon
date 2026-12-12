@@ -214,7 +214,13 @@ async def journal(user: AuthenticatedUser = Depends(current_user)):
     return await Store().list_journal(user.id)
 
 
-@app.delete("/api/journal", tags=["journal"])\nasync def delete_all_journal(user: AuthenticatedUser = Depends(current_user)):\n    await Store().delete_all_journal(user.id)\n    return {"deleted": True}\n\n\n@app.post("/api/journal", tags=["journal"])
+@app.delete("/api/journal", tags=["journal"])
+async def delete_all_journal(user: AuthenticatedUser = Depends(current_user)):
+    await Store().delete_all_journal(user.id)
+    return {"deleted": True}
+
+
+@app.post("/api/journal", tags=["journal"])
 async def create_journal(body: JournalCreate, user: AuthenticatedUser = Depends(current_user)):
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
     store = Store()
