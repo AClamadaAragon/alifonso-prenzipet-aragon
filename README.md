@@ -74,3 +74,7 @@ pytest
 ## Funciones todavía pendientes
 
 El repositorio no equivale todavía a una aplicación publicada. Falta aplicar el SQL actualizado en tu Supabase, configurar los secretos privados, desplegar en Render y verificar el servicio con sesiones reales. La voz actual es síntesis/recognition del navegador, no una voz masculina personalizada ni conversación de audio en tiempo real. También quedan pendientes la memoria automática asistida con revisión y consentimiento, controles completos de privacidad en pantalla, notificaciones autorizadas, retrato maestro, sincronización labial/Live2D y APK Android firmado. El workflow de GitHub Actions comprueba pruebas de Python, sintaxis Python y JavaScript, sintaxis SQL y construcción del contenedor Docker.
+
+
+### Retrato oficial
+La PWA ya está preparada para mostrar `/static/alifonso-original.png` en el panel de bienvenida. El archivo maestro extraído del paquete técnico debe publicarse en `backend/app/static/alifonso-original.png` antes del despliegue.
