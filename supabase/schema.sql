@@ -198,3 +198,17 @@ grant execute on function public.select_memory_version(uuid,uuid,integer) to ser
 grant execute on function public.create_journal_with_version(uuid,text,text,text) to service_role;
 grant execute on function public.add_journal_version(uuid,uuid,text) to service_role;
 grant execute on function public.select_journal_version(uuid,uuid,integer) to service_role;
+
+
+-- Keep conversation ordering useful for the user's conversation list.
+create or replace function public.touch_conversation_updated_at()
+returns trigger language plpgsql as $$
+begin
+  update public.conversations set updated_at = now() where id = new.conversation_id;
+  return new;
+end; $$;
+
+drop trigger if exists messages_touch_conversation on public.messages;
+create trigger messages_touch_conversation
+after insert on public.messages
+for each row execute function public.touch_conversation_updated_at();
