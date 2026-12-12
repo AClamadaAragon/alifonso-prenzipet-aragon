@@ -77,6 +77,9 @@ class Store:
     async def delete_memory(self, user_id: str, memory_id: str):
         return await self.request("DELETE", "memories", params={"id": f"eq.{memory_id}", "user_id": f"eq.{user_id}"})
 
+    async def delete_all_memories(self, user_id: str):
+        return await self.request("DELETE", "memories", params={"user_id": f"eq.{user_id}"})
+
     async def list_journal(self, user_id: str):
         rows = await self.request("GET", "journal_entries", params={"user_id": f"eq.{user_id}", "status": "eq.active", "select": "id,category,title,current_version_no,created_at,updated_at", "order": "updated_at.desc"})
         for row in rows:
