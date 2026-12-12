@@ -212,3 +212,51 @@ drop trigger if exists messages_touch_conversation on public.messages;
 create trigger messages_touch_conversation
 after insert on public.messages
 for each row execute function public.touch_conversation_updated_at();
+
+
+-- Diary versions follow the same explicit-consent rule as sensitive memories.
+alter table public.journal_versions add column if not exists is_sensitive boolean not null default false;
+alter table public.journal_versions add column if not exists consented_at timestamptz;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname='journal_versions_sensitive_consent_check') then
+    alter table public.journal_versions add constraint journal_versions_sensitive_consent_check
+      check (not is_sensitive or consented_at is not null);
+  end if;
+end $$;
+
+drop function if exists public.create_journal_with_version(uuid,text,text,text);
+drop function if exists public.add_journal_version(uuid,uuid,text);
+create or replace function public.create_journal_with_version(
+  p_user_id uuid, p_category text, p_title text, p_body text,
+  p_sensitive boolean default false, p_consented_at timestamptz default null
+) returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_id uuid; begin
+  if p_sensitive and p_consented_at is null then raise exception 'Explicit consent is required'; end if;
+  insert into public.journal_entries(user_id,category,title,current_version_no)
+    values(p_user_id,p_category,p_title,1) returning id into v_id;
+  insert into public.journal_versions(entry_id,user_id,version_no,body,is_sensitive,consented_at)
+    values(v_id,p_user_id,1,p_body,p_sensitive,p_consented_at);
+  return v_id;
+end; $$;
+
+create or replace function public.add_journal_version(
+  p_user_id uuid, p_entry_id uuid, p_body text,
+  p_sensitive boolean default false, p_consented_at timestamptz default null
+) returns integer language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_no integer; begin
+  if p_sensitive and p_consented_at is null then raise exception 'Explicit consent is required'; end if;
+  perform 1 from public.journal_entries where id=p_entry_id and user_id=p_user_id for update;
+  if not found then raise exception 'Journal entry not found'; end if;
+  select coalesce(max(version_no),0)+1 into v_no from public.journal_versions
+    where entry_id=p_entry_id and user_id=p_user_id;
+  insert into public.journal_versions(entry_id,user_id,version_no,body,is_sensitive,consented_at)
+    values(p_entry_id,p_user_id,v_no,p_body,p_sensitive,p_consented_at);
+  update public.journal_entries set current_version_no=v_no,updated_at=now()
+    where id=p_entry_id and user_id=p_user_id;
+  return v_no;
+end; $$;
+
+revoke all on function public.create_journal_with_version(uuid,text,text,text,boolean,timestamptz) from public, anon, authenticated;
+revoke all on function public.add_journal_version(uuid,uuid,text,boolean,timestamptz) from public, anon, authenticated;
+grant execute on function public.create_journal_with_version(uuid,text,text,text,boolean,timestamptz) to service_role;
+grant execute on function public.add_journal_version(uuid,uuid,text,boolean,timestamptz) to service_role;
