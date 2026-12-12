@@ -194,6 +194,11 @@ $("#tab-history").addEventListener("click", () => showTab("history"));
 $("#tab-memory").addEventListener("click", () => showTab("memory"));
 $("#tab-journal").addEventListener("click", () => showTab("journal"));
 $("#memory-refresh").addEventListener("click", loadMemories);
+$("#memory-clear").addEventListener("click", async () => {
+  if (!window.confirm("Se eliminarán todos tus recuerdos y todas sus versiones. Esta acción no se puede deshacer. ¿Continuar?")) return;
+  try { await api("/api/memories", { method: "DELETE" }); await loadMemories(); status(chatStatus, "Tu memoria persistente está vacía."); }
+  catch (e) { status(chatStatus, e.message); }
+});
 $("#journal-refresh").addEventListener("click", loadJournal);
 $("#journal-export").addEventListener("click", async () => {
   try {
