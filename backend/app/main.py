@@ -149,6 +149,12 @@ async def memories(user: AuthenticatedUser = Depends(current_user)):
     return await Store().list_memories(user.id)
 
 
+@app.delete("/api/memories", tags=["memory"])
+async def delete_all_memories(user: AuthenticatedUser = Depends(current_user)):
+    await Store().delete_all_memories(user.id)
+    return {"deleted": True}
+
+
 @app.post("/api/memories", tags=["memory"])
 async def create_memory(body: MemoryCreate, user: AuthenticatedUser = Depends(current_user)):
     consented_at = require_sensitive_consent(body.sensitive, body.consent)
