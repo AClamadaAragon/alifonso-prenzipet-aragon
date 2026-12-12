@@ -254,6 +254,8 @@ async def preferences(user: AuthenticatedUser = Depends(current_user)):
 @app.patch("/api/preferences", tags=["preferences"])
 async def update_preferences(body: PreferencesUpdate, user: AuthenticatedUser = Depends(current_user)):
     values = body.model_dump(exclude_unset=True, exclude_none=True)
+    if not values:
+        return await Store().get_preferences(user.id)
     if values.get("auto_save_non_sensitive") is True:
         raise HTTPException(status_code=409, detail="El guardado automático aún no está disponible; los recuerdos se guardan manualmente.")
     return await Store().update_preferences(user.id, values)
