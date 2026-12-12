@@ -188,7 +188,7 @@ $("#signup-btn").addEventListener("click", async () => {
   status(authStatus, error ? error.message : (data.session ? "Cuenta creada. Ya puedes conversar." : "Cuenta creada. Revisa tu correo para confirmar el registro."));
 });
 logoutButton.addEventListener("click", async () => { await supabase.auth.signOut(); resetConversation(); showAuthenticated(false); });
-$("#new-chat").addEventListener("click", resetConversation);
+$("#new-chat").addEventListener("click", () => { resetConversation(); showTab("chat"); });
 $("#tab-chat").addEventListener("click", () => showTab("chat"));
 $("#tab-history").addEventListener("click", () => showTab("history"));
 $("#tab-memory").addEventListener("click", () => showTab("memory"));
