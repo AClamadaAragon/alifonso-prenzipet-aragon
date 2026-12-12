@@ -7,7 +7,8 @@ Asistente virtual conversacional inspirado en la historia y cultura de Aragón.
 Este repositorio contiene una primera versión PWA/backend que incorpora en código:
 - Interfaz móvil PWA con registro e inicio de sesión mediante Supabase Auth.
 - API FastAPI con comprobación de salud, tres modos y conversación mediante OpenAI Responses API.
-- Persistencia y recuperación del historial de conversaciones.
+- Persistencia y recuperación del historial de conversaciones; las respuestas se solicitan a OpenAI con `store=false` para no conservarlas como objetos de respuesta en ese servicio.
+- Cabeceras de seguridad HTTP y respuestas API marcadas como `no-store`.
 - Panel Mi memoria: crear manualmente, consultar, añadir versiones, elegir versión vigente, borrar y exportar recuerdos. Los recuerdos no delicados vigentes se incorporan como contexto de conversación; los delicados quedan excluidos del contexto automático.
 - Diario del príncipe: cinco categorías, versiones, selección de versión vigente, borrado y exportación.
 - Consentimiento expreso y fechado para recuerdos y entradas del diario marcados como delicados.
