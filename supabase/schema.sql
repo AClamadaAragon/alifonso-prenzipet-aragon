@@ -47,11 +47,9 @@ create table if not exists public.memory_versions (
   foreign key (memory_id, user_id) references public.memories(id, user_id) on delete cascade,
   check (not is_sensitive or consented_at is not null)
 );
-alter table public.memories drop constraint if exists memories_current_version_fk;
-alter table public.memories add constraint memories_current_version_fk
-  foreign key (id, current_version_no)
-  references public.memory_versions(memory_id, version_no)
-  deferrable initially deferred;
+-- current_version_no is intentionally not a cross-table FK: creating a memory
+-- and its first version must be performed atomically by a future database RPC.
+-- The application must only select a version that exists for that memory.
 
 create table if not exists public.consent_events (
   id uuid primary key default gen_random_uuid(),
@@ -84,12 +82,7 @@ create table if not exists public.journal_versions (
   unique (entry_id, version_no),
   foreign key (entry_id, user_id) references public.journal_entries(id, user_id) on delete cascade
 );
-alter table public.journal_entries drop constraint if exists journal_current_version_fk;
-alter table public.journal_entries add constraint journal_current_version_fk
-  foreign key (id, current_version_no)
-  references public.journal_versions(entry_id, version_no)
-  deferrable initially deferred;
-
+-- current_version_no is intentionally validated by a future atomic journal RPC.
 create table if not exists public.preferences (
   user_id uuid primary key references auth.users(id) on delete cascade,
   auto_save_non_sensitive boolean not null default true,
