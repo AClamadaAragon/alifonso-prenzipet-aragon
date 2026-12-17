@@ -8,7 +8,7 @@ El Worker y la PWA ya tienen una primera integración de código: el chat del na
 ## Configuración
 1. Crear un Worker y una base D1 llamada `alifonso-memory`.
 2. Ejecutar `wrangler d1 execute alifonso-memory --remote --file=./migrations/0001_personal_items.sql`.
-3. Completar `database_id` en `wrangler.toml`.
+3. Completar `database_id` en `wrangler.toml` y añadir el binding `DB` con nombre `alifonso-memory`.
 4. Crear un hostname para el Worker (por ejemplo, `alifonso-api.<tu-dominio>`), proteger ese hostname con una aplicación Cloudflare Access y registrar su Application AUD y el team domain. El navegador iniciará sesión en Access al llamar al hostname protegido; la interfaz deberá usar `credentials: "include"` y el Worker permitirá credenciales solo desde el origen exacto de GitHub Pages. No basta con proteger únicamente el panel de Cloudflare.
 5. Configurar variables/secrets del Worker: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `APP_ORIGIN` (el origen es `https://josesusk.github.io`) y `OPENAI_API_KEY` (esta última con `wrangler secret put OPENAI_API_KEY`).
 6. Desplegar con `npx wrangler deploy`.
@@ -24,7 +24,7 @@ El Worker y la PWA ya tienen una primera integración de código: el chat del na
 - Configurar Cloudflare Access y probar el flujo real de inicio de sesión, cookies, CORS y verificación JWT desde la web publicada.
 - Añadir rate limiting/cuotas y límites de coste por usuario antes de abrir el servicio a terceros. Los límites de tamaño y validación de roles del cuerpo ya están implementados en el Worker.
 - Añadir limitación de frecuencia y límites de tamaño/coste por usuario.
-- La interfaz actual conserva historial, recuerdos y Diario localmente en el navegador; la sincronización de recuerdos y Diario con D1 y sus confirmaciones aún debe implementarse.
+- La interfaz ya permite consultar y añadir recuerdos/entradas del Diario con confirmación explícita. Si D1 está conectado, lee y guarda los elementos en el servidor autenticado; si no está disponible, conserva el alta local en el dispositivo. Los elementos locales antiguos todavía no se migran automáticamente a D1.
 - Las herramientas externas (correo, calendario, reservas, compras) no están conectadas: no se anuncian ni ejecutan desde este backend.
 - El modo de voz en tiempo real requiere un flujo WebRTC con token efímero emitido por backend; aún no está incluido.
 
@@ -42,4 +42,4 @@ El repositorio es un monorepo. Al importar el repositorio en Cloudflare, configu
 
 El directorio `cloudflare` incluye `package.json`, que fija Wrangler como dependencia de desarrollo y define el script de despliegue. Workers Builds instala esa dependencia y ejecuta el comando de despliegue.
 
-**No desplegará todavía con éxito hasta sustituir el identificador de D1 de ejemplo y crear/configurar la base de datos.** No añadas claves API ni contraseñas en GitHub ni en variables de compilación. Los secretos de ejecución se configuran después en el Worker, dentro de Variables and Secrets.
+El primer despliegue del Worker sin D1 puede publicar el endpoint de salud; los endpoints de memoria y el contexto persistente del agente requieren crear D1, configurar el binding `DB` y aplicar la migración. No añadas claves API ni contraseñas en GitHub ni en variables de compilación. Los secretos de ejecución se configuran después en el Worker, dentro de Variables and Secrets.
