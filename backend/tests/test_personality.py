@@ -160,7 +160,7 @@ def test_explicit_alto_aragonese_preference_avoids_invented_forms():
     text = instructions_for_language("an")
     assert "aragonés altoaragonés" in text
     assert "no inventes palabras" in text
-    assert "no cambies al castellano por comodidad" in text
+    assert "ni cambies al castellano por comodidad" in text
 
 
 def test_unknown_language_preference_falls_back_to_automatic():
