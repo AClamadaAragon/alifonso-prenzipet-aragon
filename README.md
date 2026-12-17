@@ -104,3 +104,8 @@ La versión PWA independiente usa un diseño provisional del retrato; el retrato
 ## Diseño de agente
 
 Consulta `docs/AGENT-ARCHITECTURE.md` para las herramientas implementadas, el modelo de permisos, las confirmaciones y las tareas de seguridad pendientes. La publicación estática de GitHub Pages es solo una demo de interfaz y no ejecuta el backend autenticado ni el agente; para la experiencia de agente hay que desplegar el backend y configurar sus secretos en un servidor HTTPS.
+
+
+## Investigación web del agente
+
+Alifonso puede utilizar la herramienta integrada `web_search` de OpenAI Responses API para investigar información pública actual. La interfaz muestra enlaces de las fuentes devueltas por la API. La búsqueda y las respuestas consumen el saldo de la clave API del usuario. La herramienta de búsqueda no concede acceso a cuentas privadas ni permite ejecutar acciones externas.
