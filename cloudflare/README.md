@@ -3,7 +3,7 @@
 Este backend mantiene la clave de OpenAI fuera del navegador y guarda memoria/diario por usuario en D1. La identidad se valida con Cloudflare Access JWT; cada fila queda aislada por el claim `sub`.
 
 ## Estado
-Código base preparado. **No está desplegado ni conectado todavía**: requiere una cuenta Cloudflare y configuración del propietario.
+El Worker y la PWA ya tienen una primera integración de código: el chat del navegador llama a `/api/agent` y la clave de OpenAI permanece en el Worker. **El servicio aún no está operativo** hasta desplegarlo, configurar Cloudflare Access, añadir el secreto `OPENAI_API_KEY` y comprobar el endpoint. La memoria persistente requiere además crear D1 y aplicar la migración.
 
 ## Configuración
 1. Crear un Worker y una base D1 llamada `alifonso-memory`.
@@ -24,7 +24,7 @@ Código base preparado. **No está desplegado ni conectado todavía**: requiere 
 - Configurar Cloudflare Access y probar el flujo real de inicio de sesión, cookies, CORS y verificación JWT desde la web publicada.
 - Añadir rate limiting/cuotas y límites de coste por usuario antes de abrir el servicio a terceros. Los límites de tamaño y validación de roles del cuerpo ya están implementados en el Worker.
 - Añadir limitación de frecuencia y límites de tamaño/coste por usuario.
-- La interfaz debe mostrar confirmación antes de guardar o borrar memoria.
+- La interfaz actual conserva historial, recuerdos y Diario localmente en el navegador; la sincronización de recuerdos y Diario con D1 y sus confirmaciones aún debe implementarse.
 - Las herramientas externas (correo, calendario, reservas, compras) no están conectadas: no se anuncian ni ejecutan desde este backend.
 - El modo de voz en tiempo real requiere un flujo WebRTC con token efímero emitido por backend; aún no está incluido.
 
