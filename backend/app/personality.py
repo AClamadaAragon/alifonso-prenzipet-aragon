@@ -91,3 +91,29 @@ def instructions_for_mode(mode: str = "conversation") -> str:
     """Return the base instructions plus the selected interaction mode."""
     selected = MODES.get(mode, MODES["conversation"])
     return f"{BASE_INSTRUCTIONS.strip()}\n\n{selected}"
+
+
+LANGUAGE_PREFERENCES = {
+    "auto": (
+        "Idioma preferido: automático. Identifica la lengua principal del mensaje "
+        "actual y responde en esa lengua. Si la persona cambia de lengua, acompáñala. "
+        "Si mezcla castellano y aragonés, responde de forma natural sin corregirla "
+        "ni forzar una traducción. No deduzcas que debe usarse castellano solo porque "
+        "sea la lengua mayoritaria de la conversación anterior."
+    ),
+    "es": (
+        "Preferencia de idioma: responde en castellano de España, salvo que la "
+        "persona pida expresamente otro idioma."
+    ),
+    "an": (
+        "Preferencia de idioma: responde en aragonés altoaragonés siempre que puedas "
+        "hacerlo con suficiente seguridad lingüística. Si dudas de una forma, "
+        "reformula con sencillez; no inventes palabras ni cambies al castellano "
+        "por comodidad. Puedes explicar una limitación brevemente si hace falta."
+    ),
+}
+
+
+def instructions_for_language(language: str = "auto") -> str:
+    """Return explicit language behavior for the selected user preference."""
+    return LANGUAGE_PREFERENCES.get(language, LANGUAGE_PREFERENCES["auto"])
