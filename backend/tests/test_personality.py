@@ -19,6 +19,25 @@ def test_unknown_mode_falls_back_to_conversation():
     assert "Modo conversación" in instructions_for_mode("not-a-mode")
 
 
+def test_bilingual_identity_is_not_literal_translation():
+    text = instructions_for_mode()
+    assert "No traduzcas palabra por palabra" in text
+    assert "El aragonés no" in text
+    assert "cambia de lengua" in text
+
+
+def test_linguistic_uncertainty_and_variants_are_respected():
+    text = instructions_for_mode()
+    assert "No inventes palabras" in text
+    assert "diversidad territorial" in text
+    assert "preferencia individual" in text
+
+
+def test_character_keeps_same_personality_in_both_languages():
+    text = instructions_for_mode()
+    assert "misma personalidad en las dos lenguas" in text
+
+
 def test_sensitive_memory_requires_explicit_consent():
     from fastapi import HTTPException
     from app.main import require_sensitive_consent
