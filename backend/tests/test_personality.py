@@ -137,3 +137,33 @@ def test_invalid_language_preference_is_rejected():
         pass
     else:
         raise AssertionError("Unsupported language preference must be rejected")
+
+
+def test_automatic_language_mode_follows_the_current_message():
+    from app.personality import instructions_for_language
+
+    text = instructions_for_language("auto")
+    assert "mensaje actual" in text
+    assert "cambia de lengua" in text
+    assert "sin corregirla" in text
+
+
+def test_explicit_castilian_preference_is_respected():
+    from app.personality import instructions_for_language
+
+    assert "castellano de España" in instructions_for_language("es")
+
+
+def test_explicit_alto_aragonese_preference_avoids_invented_forms():
+    from app.personality import instructions_for_language
+
+    text = instructions_for_language("an")
+    assert "aragonés altoaragonés" in text
+    assert "no inventes palabras" in text
+    assert "no cambies al castellano por comodidad" in text
+
+
+def test_unknown_language_preference_falls_back_to_automatic():
+    from app.personality import instructions_for_language
+
+    assert instructions_for_language("fr") == instructions_for_language("auto")
