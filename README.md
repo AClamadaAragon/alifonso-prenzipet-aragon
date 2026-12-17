@@ -90,11 +90,11 @@ Se ha añadido una versión ligera en `docs/` que puede publicarse mediante GitH
 - No necesita Render, Supabase, base de datos ni cuenta de usuario.
 - La conversación se envía directamente desde el navegador a OpenAI Responses API.
 - La clave API se introduce manualmente y permanece solo en memoria durante esa sesión; no se guarda en el navegador ni en este repositorio.
-- El historial se guarda localmente en el dispositivo y se puede borrar desde la interfaz.
+- El historial, la memoria cotidiana y el Diario del príncipe se guardan localmente en el dispositivo; hay controles para consultar y exportar los datos y borrar el historial.
 - Incluye instalación PWA, caché de interfaz y preferencias castellano / altoaragonés.
-- No ofrece memoria sincronizada entre dispositivos, cuentas, voz altoaragonesa ni protección de secretos de un servidor: cada persona que use esta versión debe introducir su propia clave API. No publiques una clave en el código.
+- Incluye un agente local acotado con herramientas para guardar recuerdos cotidianos (solo tras petición expresa) y registrar hitos en el Diario (solo si se pide expresamente); ambos se almacenan en el navegador y pueden consultarse/exportarse. No ofrece memoria sincronizada entre dispositivos, cuentas, voz altoaragonesa ni acciones externas; cada persona debe introducir su propia clave API. No publiques una clave en el código.
 
-**Importante:** esta modalidad es para uso personal. La clave API es un secreto y la llamada se hace desde el navegador; no se debe compartir la aplicación como servicio multiusuario con una clave común. El uso de la API puede generar costes separados de ChatGPT.
+**Importante:** esta modalidad es para uso personal. La clave API es un secreto y la llamada se hace desde el navegador; no se debe compartir la aplicación como servicio multiusuario con una clave común. La memoria y el Diario quedan en el almacenamiento local del navegador: borrar los datos del sitio o cambiar de dispositivo puede hacer que se pierdan. Usa la exportación para conservar una copia. El uso de la API puede generar costes separados de ChatGPT.
 
 Publicación: GitHub Actions ejecuta `.github/workflows/pages.yml` y publica `docs/` en GitHub Pages. Si Pages no está habilitado para el repositorio, el propietario debe habilitarlo una vez en Settings → Pages → Build and deployment → Source: GitHub Actions.
 
