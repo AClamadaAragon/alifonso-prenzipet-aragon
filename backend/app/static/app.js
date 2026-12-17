@@ -5,7 +5,7 @@ const authPanel = $("#auth-panel"), chatPanel = $("#chat-panel"), authForm = $("
 const authStatus = $("#auth-status"), chatStatus = $("#chat-status"), logoutButton = $("#logout");
 const messages = $("#messages"), chatForm = $("#chat-form"), messageInput = $("#message");
 const sendButton = $("#send-btn"), micButton = $("#mic-btn"), modeSelect = $("#mode");
-let supabase, conversationId = null, activeTab = "chat", languagePreference = "auto";
+let supabase, conversationId = null, activeTab = "chat", languagePreference = "auto", conversationLanguage = "es";
 
 function status(node, text) { if (node) node.textContent = text || ""; }
 function showAuthenticated(ok) {
@@ -47,7 +47,7 @@ function speak(text) {
   return true;
 }
 function resetConversation() {
-  conversationId = null; messages.replaceChildren();
+  conversationId = null; conversationLanguage = "es"; messages.replaceChildren();
   addBubble("¡Buenas! Soy Alifonso. ¿De qué hablamos hoy?", "assistant");
 }
 async function api(path, options = {}) {
@@ -292,7 +292,7 @@ chatForm.addEventListener("submit", async event => {
   try {
     const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` }, body: JSON.stringify({ message: text, conversation_id: conversationId, mode: modeSelect.value }) });
     const result = await response.json(); if (!response.ok) throw new Error(result.detail || "No se pudo enviar el mensaje.");
-    conversationId = result.conversation_id; addBubble(result.reply, "assistant"); speak(result.reply); status(chatStatus, "");
+    conversationId = result.conversation_id; conversationLanguage = responseLanguage(result.reply); addBubble(result.reply, "assistant"); speak(result.reply); if (conversationLanguage !== "an") status(chatStatus, "");
   } catch (error) { status(chatStatus, error.message || "Error de conexión."); }
   finally { sendButton.disabled = false; messageInput.focus(); }
 });
@@ -301,7 +301,7 @@ if (micButton) {
   if (!Recognition) { micButton.disabled = true; micButton.title = "El dictado no está disponible en este navegador."; }
   else {
     const recognition = new Recognition(); recognition.lang = "es-ES"; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    micButton.addEventListener("click", () => { if (languagePreference === "an") { status(chatStatus, "El dictado del navegador no ofrece reconocimiento altoaragonés fiable todavía. Puedes escribir en aragonés y Alifonso te responderá en esa lengua."); return; } try { recognition.lang = "es-ES"; recognition.start(); status(chatStatus, "Te escucho..."); } catch { status(chatStatus, "El micrófono ya está activo."); } });
+    micButton.addEventListener("click", () => { if (languagePreference === "an" || (languagePreference === "auto" && conversationLanguage === "an")) { status(chatStatus, "El dictado del navegador no ofrece reconocimiento altoaragonés fiable todavía. Puedes escribir en aragonés y Alifonso te responderá en esa lengua."); return; } try { recognition.lang = "es-ES"; recognition.start(); status(chatStatus, "Te escucho..."); } catch { status(chatStatus, "El micrófono ya está activo."); } });
     recognition.addEventListener("result", event => { messageInput.value = [messageInput.value, event.results[0][0].transcript].filter(Boolean).join(" ").trim(); messageInput.focus(); status(chatStatus, "Dictado preparado. Pulsa Enviar cuando quieras."); });
     recognition.addEventListener("error", event => status(chatStatus, event.error === "not-allowed" ? "Da permiso al micrófono en el navegador." : "No se pudo reconocer la voz."));
     recognition.addEventListener("end", () => { if (chatStatus.textContent === "Te escucho...") status(chatStatus, ""); });
