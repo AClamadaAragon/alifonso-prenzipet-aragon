@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from .auth import AuthenticatedUser, current_user
 from .config import get_settings
-from .personality import CHARACTER_NAME, MODES, instructions_for_mode
+from .personality import CHARACTER_NAME, MODES, instructions_for_mode, instructions_for_language
 from .storage import Store
 
 app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.5.0")
@@ -150,10 +150,7 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     instructions = instructions_for_mode(body.mode)
     preferences = await store.get_preferences(user.id)
     language = preferences.get("language", "auto")
-    if language == "es":
-        instructions += "\n\nPreferencia de idioma: responde siempre en castellano de España, salvo que la persona pida expresamente otro idioma."
-    elif language == "an":
-        instructions += "\n\nPreferencia de idioma: responde en aragonés altoaragonés cuando sea posible; si una expresión no es segura, prioriza la claridad y no inventes formas."
+    instructions += "\n\n" + instructions_for_language(language)
     if memory_context:
         instructions += "\n\nContexto de recuerdos no delicados guardados por la persona (úsalos con discreción y nunca los presentes como infalibles):\n" + memory_context
     try:
