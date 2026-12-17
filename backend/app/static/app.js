@@ -22,9 +22,12 @@ function addBubble(text, role) {
 }
 function responseLanguage(text) {
   if (languagePreference === "es" || languagePreference === "an") return languagePreference;
-  const words = new Set(text.toLocaleLowerCase("es-ES").split(/[^a-záéíóúüñ']/i));
-  const markers = ["güei", "uei", "uey", "charr", "muit", "muito", "ixo", "ixa", "ixe", "ye", "goyo", "prenzipet", "diya"];
-  return markers.some(word => words.has(word)) ? "an" : "es";
+  const words = text.toLocaleLowerCase("es-ES").match(/[a-záéíóúüñ']+/g) || [];
+  const strong = ["güei", "charr", "muito", "ixo", "ixa", "ixe", "prenzipet", "diya"];
+  const weak = ["uei", "uey", "ye", "goyo"];
+  const hasStrongMarker = words.some(word => strong.some(marker => word === marker || word.startsWith(marker)));
+  const weakMatches = new Set(words.filter(word => weak.includes(word)));
+  return hasStrongMarker || weakMatches.size >= 2 ? "an" : "es";
 }
 function speak(text) {
   if (!("speechSynthesis" in window)) return false;
