@@ -1,0 +1,13 @@
+{
+  "name": "alifonso-prenzipet-aragon-worker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cloudflare Worker backend for Alifonso prenzipet D'ARAGÓN",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
