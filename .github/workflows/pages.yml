@@ -22,7 +22,6 @@ jobs:
       - name: Validate browser JavaScript
         run: node --check docs/app.js
       - uses: actions/configure-pages@v5
-        with:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
