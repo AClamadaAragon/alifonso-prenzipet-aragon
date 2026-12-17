@@ -27,3 +27,19 @@ Código base preparado. **No está desplegado ni conectado todavía**: requiere 
 - La interfaz debe mostrar confirmación antes de guardar o borrar memoria.
 - Las herramientas externas (correo, calendario, reservas, compras) no están conectadas: no se anuncian ni ejecutan desde este backend.
 - El modo de voz en tiempo real requiere un flujo WebRTC con token efímero emitido por backend; aún no está incluido.
+
+
+## Despliegue desde Cloudflare Workers Builds (GitHub)
+
+El repositorio es un monorepo. Al importar el repositorio en Cloudflare, configura:
+
+- Worker name: `alifonso-prenzipet-aragon` (debe coincidir exactamente con `name` en `wrangler.toml`).
+- Production branch: `main`.
+- Root directory: `cloudflare`.
+- Build command: dejar vacío.
+- Deploy command: `npm run deploy`.
+- Preview command: dejar el valor predeterminado o desactivarlo hasta configurar recursos de preview.
+
+El directorio `cloudflare` incluye `package.json`, que fija Wrangler como dependencia de desarrollo y define el script de despliegue. Workers Builds instala esa dependencia y ejecuta el comando de despliegue.
+
+**No desplegará todavía con éxito hasta sustituir el identificador de D1 de ejemplo y crear/configurar la base de datos.** No añadas claves API ni contraseñas en GitHub ni en variables de compilación. Los secretos de ejecución se configuran después en el Worker, dentro de Variables and Secrets.
