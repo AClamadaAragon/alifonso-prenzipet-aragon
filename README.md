@@ -14,7 +14,9 @@ Este repositorio contiene una primera versión PWA/backend que incorpora en cód
 - Diario del príncipe: cinco categorías, versiones, selección de versión vigente, borrado y exportación.
 - Consentimiento expreso y fechado para recuerdos y entradas del diario marcados como delicados.
 - Preferencias privadas en la API, esquema SQL con RLS y operaciones transaccionales versionadas.
-- Dictado y lectura mediante las capacidades de voz disponibles en el navegador.
+- Lectura y dictado en castellano mediante las capacidades del navegador; el altoaragonés permanece en texto hasta disponer de voz y reconocimiento validados para esa variedad.
+- Preferencia de idioma automática, castellano o altoaragonés, aplicada a las instrucciones del asistente.
+- Criterios de calidad lingüística y fuentes de referencia documentados en `docs/LINGUISTIC-QUALITY.md`.
 - Plantilla de despliegue Render, Dockerfile y workflow de comprobaciones.
 
 **No está desplegado ni configurado todavía.** Para activar el chat hacen falta un proyecto Supabase con el esquema aplicado, credenciales de servidor y una clave de OpenAI API. No se han añadido claves reales al repositorio.
@@ -73,7 +75,7 @@ pytest
 
 ## Funciones todavía pendientes
 
-El repositorio no equivale todavía a una aplicación publicada. Falta aplicar el SQL actualizado en tu Supabase, configurar los secretos privados, desplegar en Render y verificar el servicio con sesiones reales. La voz actual es síntesis/recognition del navegador, no una voz masculina personalizada ni conversación de audio en tiempo real. También quedan pendientes la memoria automática asistida con revisión y consentimiento, controles completos de privacidad en pantalla, notificaciones autorizadas, retrato maestro, sincronización labial/Live2D y APK Android firmado. El workflow de GitHub Actions comprueba pruebas de Python, sintaxis Python y JavaScript, sintaxis SQL y construcción del contenedor Docker.
+El repositorio no equivale todavía a una aplicación publicada. Falta aplicar el SQL actualizado en tu Supabase, configurar los secretos privados, desplegar en Render y verificar el servicio con sesiones reales. La voz actual depende del navegador y no es una voz masculina personalizada ni conversación de audio en tiempo real; no se presenta la síntesis castellana como voz altoaragonesa. También quedan pendientes la memoria automática asistida con revisión y consentimiento, controles completos de privacidad en pantalla, notificaciones autorizadas, retrato maestro, sincronización labial/Live2D y APK Android firmado. El workflow de GitHub Actions comprueba pruebas de Python, sintaxis Python y JavaScript, sintaxis SQL y construcción del contenedor Docker.
 
 
 ### Retrato oficial
