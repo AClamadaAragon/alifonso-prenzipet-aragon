@@ -22,8 +22,9 @@ function addBubble(text, role) {
 }
 function responseLanguage(text) {
   if (languagePreference === "es" || languagePreference === "an") return languagePreference;
-  const markers = /\\b(güei|ue[iy]|charr|muit|muito|ixo|ixa|ixe|ye|fa goyo|ta|d\x27a|os|as|prenzipet|buen diya)\\b/i;
-  return markers.test(text) ? "an" : "es";
+  const words = new Set(text.toLocaleLowerCase("es-ES").split(/[^a-záéíóúüñ']/i));
+  const markers = ["güei", "uei", "uey", "charr", "muit", "muito", "ixo", "ixa", "ixe", "ye", "goyo", "ta", "os", "as", "prenzipet", "buen", "diya"];
+  return markers.some(word => words.has(word)) ? "an" : "es";
 }
 function speak(text) {
   if (!("speechSynthesis" in window)) return false;
@@ -312,6 +313,7 @@ async function loadPreferences() {
   try {
     const prefs = await api("/api/preferences");
     node.value = prefs.language || "auto";
+    languagePreference = node.value;
     status($("#settings-status"), "");
   } catch (e) { status($("#settings-status"), e.message); }
 }
@@ -322,6 +324,7 @@ $("#language-pref").addEventListener("change", async event => {
   try {
     const prefs = await api("/api/preferences", { method: "PATCH", body: JSON.stringify({ language: select.value }) });
     select.value = prefs.language || "auto";
+    languagePreference = select.value;
     status($("#settings-status"), "Preferencia guardada.");
   } catch (e) {
     status($("#settings-status"), e.message);
