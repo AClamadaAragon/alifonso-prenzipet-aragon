@@ -19,8 +19,32 @@ function status(t){$("#status").textContent=t}
 function workerBase(){const v=workerInput.value.trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw new Error("Introduce la dirección HTTPS del backend de Alifonso.");localStorage.setItem(WORKER_KEY,v);return v}
 async function request(path,options={}){const base=workerBase();const res=await fetch(base+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||("Error del servidor ("+res.status+")."));return data}
 $("#clear").onclick=()=>{if(confirm("¿Borrar todo el historial local de este dispositivo?")){history=[];localStorage.removeItem(HISTORY_KEY);messages.replaceChildren();bubble("¡Buenas! Soy Alifonso. ¿Qué aventura nos espera güei?","assistant",false)}};
-$("#memory").onclick=()=>{const items=readStore(MEMORY_KEY);alert(items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+x.content).join("\n\n"):"Todavía no hay recuerdos locales.")};
-$("#diary").onclick=()=>{const items=readStore(DIARY_KEY);alert(items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+x.body).join("\n\n"):"El Diario del príncipe todavía está vacío.")};
+async function listPersonalItems(kind){
+ const local=readStore(kind==="memory"?MEMORY_KEY:DIARY_KEY);
+ try{
+  const remote=await request("/api/memory");
+  const items=(remote.items||[]).filter(x=>x.kind===kind).map(x=>({id:x.id,title:x.title,content:x.content,body:x.content,created_at:x.created_at,remote:true}));
+  const known=new Set(items.map(x=>x.id));
+  return [...items,...local.filter(x=>!x.id||!known.has(x.id))];
+ }catch{return local}
+}
+async function addPersonalItem(kind){
+ const title=prompt(kind==="memory"?"Título breve del recuerdo:":"Título de la entrada del diario:");
+ if(!title||!title.trim())return;
+ const content=prompt(kind==="memory"?"¿Qué quieres que Alifonso recuerde?":"¿Qué quieres anotar en el Diario del príncipe?");
+ if(!content||!content.trim())return;
+ if(!confirm("¿Confirmas que quieres guardar este contenido "+(kind==="memory"?"en tus recuerdos":"en el Diario del príncipe")+"?"))return;
+ const item={id:crypto.randomUUID(),title:title.trim(),content:content.trim(),body:content.trim(),created_at:new Date().toISOString()};
+ try{
+  const saved=await request("/api/memory",{method:"POST",body:JSON.stringify({kind,title:item.title,content:item.content,confirmed:true})});
+  item.id=saved.id;item.remote=true;status("Guardado en la memoria privada de Alifonso.");
+ }catch(err){
+  const key=kind==="memory"?MEMORY_KEY:DIARY_KEY;const local=readStore(key);local.unshift(item);writeStore(key,local);
+  status("Guardado solo en este dispositivo. La sincronización segura aún no está disponible ("+err.message+").");
+ }
+}
+$("#memory").onclick=async()=>{const items=await listPersonalItems("memory");const text=items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+(x.content||x.body||"")).join("\n\n"):"Todavía no hay recuerdos guardados.";alert(text+"\n\nPulsa Aceptar para añadir un recuerdo.");await addPersonalItem("memory")};
+$("#diary").onclick=async()=>{const items=await listPersonalItems("diary");const text=items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+(x.content||x.body||"")).join("\n\n"):"El Diario del príncipe todavía está vacío.";alert(text+"\n\nPulsa Aceptar para añadir una entrada.");await addPersonalItem("diary")};
 $("#exportData").onclick=()=>{const data={memories:readStore(MEMORY_KEY),diary:readStore(DIARY_KEY),history};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="alifonso-datos-locales.json";a.click();URL.revokeObjectURL(url)};
 form.addEventListener("submit",async e=>{
  e.preventDefault();const userText=input.value.trim();if(!userText)return;
