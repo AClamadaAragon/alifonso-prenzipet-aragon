@@ -291,9 +291,9 @@ chatForm.addEventListener("submit", async event => {
   const text = messageInput.value.trim(); if (!text || sendButton.disabled) return;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { showAuthenticated(false); return; }
-  addBubble(text, "user"); messageInput.value = ""; sendButton.disabled = true; status(chatStatus, "Alifonso está pensando...");
+  addBubble(text, "user"); messageInput.value = ""; sendButton.disabled = true; status(chatStatus, "Alifonso está pensando y preparando sus acciones...");
   try {
-    const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` }, body: JSON.stringify({ message: text, conversation_id: conversationId, mode: modeSelect.value }) });
+    const response = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` }, body: JSON.stringify({ message: text, conversation_id: conversationId, mode: modeSelect.value }) });
     const result = await response.json(); if (!response.ok) throw new Error(result.detail || "No se pudo enviar el mensaje.");
     conversationId = result.conversation_id; conversationLanguage = responseLanguage(result.reply); addBubble(result.reply, "assistant"); speak(result.reply); if (conversationLanguage !== "an") status(chatStatus, "");
   } catch (error) { status(chatStatus, error.message || "Error de conexión."); }
