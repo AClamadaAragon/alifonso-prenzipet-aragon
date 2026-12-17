@@ -13,6 +13,7 @@ from .auth import AuthenticatedUser, current_user
 from .config import get_settings
 from .personality import CHARACTER_NAME, MODES, instructions_for_mode, instructions_for_language
 from .storage import Store
+from .agent import run_agent
 
 app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.5.0")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -45,6 +46,7 @@ class ChatResponse(BaseModel):
     conversation_id: str
     reply: str
     mode: str
+    agent_actions: list[str] = []
 
 
 class MemoryCreate(BaseModel):
@@ -170,6 +172,38 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
         raise HTTPException(status_code=502, detail="No se pudo generar la respuesta. Inténtalo de nuevo.") from exc
     await store.add_message(user.id, conversation_id, "assistant", reply)
     return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode)
+
+
+@app.post("/api/agent", response_model=ChatResponse, tags=["agent"])
+async def agent_chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
+    """Alifonso's agent endpoint: conversation plus explicitly scoped personal-data tools."""
+    settings = get_settings()
+    if not settings.openai_api_key:
+        raise HTTPException(status_code=503, detail="El motor de IA aún no está configurado.")
+    store = Store()
+    if body.conversation_id:
+        conversation = await store.get_conversation(user.id, str(body.conversation_id))
+        conversation_id = conversation["id"]
+    else:
+        conversation = await store.create_conversation(user.id, body.message)
+        conversation_id = conversation["id"]
+    await store.add_message(user.id, conversation_id, "user", body.message)
+    rows = await store.list_messages(user.id, conversation_id, settings.max_history_messages)
+    rows.reverse()
+    # The current message is supplied separately to the agent to avoid duplication.
+    history = rows[:-1] if rows and rows[-1]["role"] == "user" else rows
+    preferences = await store.get_preferences(user.id)
+    try:
+        reply = await run_agent(
+            body.message, body.mode, preferences.get("language", "auto"),
+            history, user.id
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Alifonso no ha podido completar la tarea. Inténtalo de nuevo.") from exc
+    await store.add_message(user.id, conversation_id, "assistant", reply)
+    return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode, agent_actions=[])
 
 
 @app.get("/api/conversations", tags=["assistant"])
