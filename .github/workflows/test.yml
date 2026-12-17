@@ -3,8 +3,10 @@ name: Backend checks
 on:
   push:
     branches: [main]
+    paths: ['backend/**', 'supabase/**', '.github/workflows/test.yml']
   pull_request:
     branches: [main]
+    paths: ['backend/**', 'supabase/**', '.github/workflows/test.yml']
 
 jobs:
   tests:
