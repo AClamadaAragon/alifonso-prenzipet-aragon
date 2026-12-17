@@ -18,6 +18,7 @@ function bubble(text,role,save=true,citations=[]){
 function status(t){$("#status").textContent=t}
 function workerBase(){const v=workerInput.value.trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw new Error("Introduce la dirección HTTPS del backend de Alifonso.");localStorage.setItem(WORKER_KEY,v);return v}
 async function request(path,options={}){const base=workerBase();const res=await fetch(base+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||("Error del servidor ("+res.status+")."));return data}
+$("#checkConnection").onclick=async()=>{try{status("Comprobando la conexión con Alifonso…");const data=await request("/api/health");const ready=data.ready||{};const missing=Object.entries(ready).filter(([,value])=>!value).map(([key])=>key);status(missing.length?"Backend activo; configuración pendiente: "+missing.join(", ")+".":"Backend listo: acceso, IA y almacenamiento configurados.");}catch(err){status("No se pudo comprobar el backend: "+err.message)}};
 $("#clear").onclick=()=>{if(confirm("¿Borrar todo el historial local de este dispositivo?")){history=[];localStorage.removeItem(HISTORY_KEY);messages.replaceChildren();bubble("¡Buenas! Soy Alifonso. ¿Qué aventura nos espera güei?","assistant",false)}};
 async function listPersonalItems(kind){
  const local=readStore(kind==="memory"?MEMORY_KEY:DIARY_KEY);
