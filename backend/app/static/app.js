@@ -191,12 +191,14 @@ async function start() {
     supabase = createClient(config.supabase_url, config.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     const { data: { session } } = await supabase.auth.getSession();
     showAuthenticated(Boolean(session));
+    if (session) loadPreferences();
     supabase.auth.onAuthStateChange((event, sessionNow) => {
       if (event === "PASSWORD_RECOVERY") {
         showAuthenticated(false);
         $("#recovery-form").classList.remove("hidden");
       } else {
         showAuthenticated(Boolean(sessionNow));
+        if (sessionNow) loadPreferences();
       }
     });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
