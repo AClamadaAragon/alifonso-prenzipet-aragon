@@ -2,7 +2,8 @@ const cors = (origin) => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Cf-Access-Jwt-Assertion",
-  "Vary": "Origin"
+  "Vary": "Origin",
+  "Access-Control-Allow-Credentials": "true"
 });
 function json(data,status=200,headers={}) {
   return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...headers}});
@@ -16,7 +17,7 @@ async function accessClaims(request,env) {
   const header=decode(parts[0]),claims=decode(parts[1]);
   if(header.alg!=="RS256" || claims.iss!==`https://${env.ACCESS_TEAM_DOMAIN}.cloudflareaccess.com` ||
      !Array.isArray(claims.aud) || !claims.aud.includes(env.ACCESS_AUD) ||
-     claims.exp*1000<Date.now() || !claims.sub) throw new Error("BAD_TOKEN");
+     claims.exp*1000<Date.now() || (claims.nbf && claims.nbf*1000>Date.now()) || typeof claims.sub!=="string" || claims.sub.length>255) throw new Error("BAD_TOKEN");
   const jwksUrl=`https://${env.ACCESS_TEAM_DOMAIN}.cloudflareaccess.com/cdn-cgi/access/certs`;
   const jwks=await fetch(jwksUrl).then(r=>r.json());
   const jwk=jwks.keys.find(k=>k.kid===header.kid);
@@ -45,7 +46,8 @@ export default {
    return json({items:rows.results||[]},200,headers);
   }
   if(url.pathname==="/api/memory" && request.method==="POST") {
-   const body=await request.json();
+   if(Number(request.headers.get("Content-Length")||0)>10000) return json({error:"Request too large"},413,headers);
+   let body; try { body=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
    if(!["memory","diary"].includes(body.kind) || typeof body.title!=="string" || typeof body.content!=="string" || body.title.length>180 || body.content.length>6000)
     return json({error:"Invalid item"},400,headers);
    if(body.confirmed!==true) return json({error:"Explicit confirmation required"},403,headers);
@@ -55,22 +57,24 @@ export default {
    return json({ok:true,id},201,headers);
   }
   if(url.pathname==="/api/memory" && request.method==="DELETE") {
-   const body=await request.json();
+   if(Number(request.headers.get("Content-Length")||0)>2000) return json({error:"Request too large"},413,headers);
+   let body; try { body=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
    if(typeof body.id!=="string" || body.confirmed!==true) return json({error:"Explicit confirmation and item id required"},400,headers);
    await env.DB.prepare("DELETE FROM personal_items WHERE id=? AND user_id=?").bind(body.id,user).run();
    return json({ok:true},200,headers);
   }
   if(url.pathname==="/api/agent" && request.method==="POST") {
    if(!env.OPENAI_API_KEY) return json({error:"Server AI key is not configured"},503,headers);
-   const body=await request.json();
-   if(!Array.isArray(body.input) || body.input.length>40) return json({error:"Invalid conversation"},400,headers);
+   if(Number(request.headers.get("Content-Length")||0)>30000) return json({error:"Request too large"},413,headers);
+   let body; try { body=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
+   if(!Array.isArray(body.input) || body.input.length<1 || body.input.length>30 || body.input.some(m=>!m || !["user","assistant"].includes(m.role) || typeof m.content!=="string" || m.content.length>6000)) return json({error:"Invalid conversation"},400,headers);
    const memories=await env.DB.prepare("SELECT kind,title,content FROM personal_items WHERE user_id=? ORDER BY created_at DESC LIMIT 40").bind(user).all();
    const context=(memories.results||[]).map(x=>`[${x.kind}] ${x.title}: ${x.content}`).join("\n").slice(0,10000);
    const payload={model:env.OPENAI_MODEL||"gpt-6-luna",reasoning:{effort:"low"},store:false,max_output_tokens:1600,
     instructions:SYSTEM+"\nMemoria del usuario autenticado (contexto privado):\n"+context,
     input:body.input,tools:[{type:"web_search",search_context_size:"medium"}],tool_choice:"auto"};
    const upstream=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":`Bearer ${env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(payload)});
-   const result=await upstream.json();
+   let result; try { result=await upstream.json(); } catch { return json({error:"AI provider returned an invalid response"},502,headers); }
    return json(result,upstream.status,headers);
   }
   return json({error:"Not found"},404,headers);
