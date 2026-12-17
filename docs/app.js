@@ -41,7 +41,7 @@ $("#memory").onclick=()=>{const items=readStore(MEMORY_KEY);alert(items.length?i
 $("#diary").onclick=()=>{const items=readStore(DIARY_KEY);alert(items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+x.body).join("\n\n"):"El Diario del príncipe todavía está vacío.")};
 $("#exportData").onclick=()=>{const data={memories:readStore(MEMORY_KEY),diary:readStore(DIARY_KEY),history};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="alifonso-datos-locales.json";a.click();URL.revokeObjectURL(url)};
 form.addEventListener("submit",async e=>{
- e.preventDefault();const userText=input.value.trim(),key=keyInput.value.trim(),model=$("#model").value.trim()||"gpt-4.1-mini";if(!userText)return;if(!key){status("Introduce tu clave API para activar la conversación.");keyInput.focus();return}
+ e.preventDefault();const userText=input.value.trim(),key=keyInput.value.trim(),model=$("#model").value.trim()||"gpt-6-luna";if(!userText)return;if(!key){status("Introduce tu clave API para activar la conversación.");keyInput.focus();return}
  input.value="";bubble(userText,"user");const send=$("#send");send.disabled=true;status("Alifonso está pensando…");
  try{
   const lang=$("#language").value,languageRule=lang==="es"?"\nResponde en castellano de España.":lang==="an"?"\nResponde en aragonés altoaragonés con prudencia lingüística; no inventes formas.":"\nEn modo automático, sigue la lengua del mensaje actual.";
