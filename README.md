@@ -80,3 +80,20 @@ El repositorio no equivale todavía a una aplicación publicada. Falta aplicar e
 
 ### Retrato oficial
 La PWA ya está preparada para mostrar `/static/alifonso-original.png` en el panel de bienvenida. El archivo maestro extraído del paquete técnico debe publicarse en `backend/app/static/alifonso-original.png` antes del despliegue.
+
+
+## Alternativa independiente de Render y Supabase: PWA estática
+
+Se ha añadido una versión ligera en `docs/` que puede publicarse mediante GitHub Pages:
+- No necesita Render, Supabase, base de datos ni cuenta de usuario.
+- La conversación se envía directamente desde el navegador a OpenAI Responses API.
+- La clave API se introduce manualmente y permanece solo en memoria durante esa sesión; no se guarda en el navegador ni en este repositorio.
+- El historial se guarda localmente en el dispositivo y se puede borrar desde la interfaz.
+- Incluye instalación PWA, caché de interfaz y preferencias castellano / altoaragonés.
+- No ofrece memoria sincronizada entre dispositivos, cuentas, voz altoaragonesa ni protección de secretos de un servidor: cada persona que use esta versión debe introducir su propia clave API. No publiques una clave en el código.
+
+**Importante:** esta modalidad es para uso personal. La clave API es un secreto y la llamada se hace desde el navegador; no se debe compartir la aplicación como servicio multiusuario con una clave común. El uso de la API puede generar costes separados de ChatGPT.
+
+Publicación: GitHub Actions ejecuta `.github/workflows/pages.yml` y publica `docs/` en GitHub Pages. Si Pages no está habilitado para el repositorio, el propietario debe habilitarlo una vez en Settings → Pages → Build and deployment → Source: GitHub Actions.
+
+La versión PWA independiente usa un diseño provisional del retrato; el retrato maestro original sigue pendiente de incorporarse como archivo binario al sitio publicado. La versión backend original se conserva en `backend/` y `supabase/` sin eliminarla.
