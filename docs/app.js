@@ -27,9 +27,8 @@ form.addEventListener("submit",async e=>{
  input.value="";bubble(userText,"user");const send=$("#send");send.disabled=true;status("Alifonso está pensando…");
  try{
   const lang=$("#language").value;
-  const languageRule=lang==="es"?"\nResponde en castellano de España.":lang==="an"?"\nResponde en aragonés altoaragonés con prudencia lingüística; no inventes formas.":"\nEn modo automático, sigue la lengua del mensaje actual.";
   const prior=history.slice(-24).map(m=>({role:m.role,content:m.content}));
-  const result=await request("/api/agent",{method:"POST",body:JSON.stringify({input:prior,instructions:SYSTEM+languageRule})});
+  const result=await request("/api/agent",{method:"POST",body:JSON.stringify({input:prior,language:lang})});
   const output=result.output||[];
   const textOut=(result.output_text||output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n")).trim();
   if(!textOut)throw new Error("El motor no ha devuelto una respuesta legible.");
