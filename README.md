@@ -7,6 +7,8 @@ Asistente virtual conversacional inspirado en la historia y cultura de Aragón.
 Este repositorio contiene una primera versión PWA/backend que incorpora en código:
 - Interfaz móvil PWA con registro e inicio de sesión mediante Supabase Auth.
 - API FastAPI con comprobación de salud, tres modos y conversación mediante OpenAI Responses API.
+- Primera capa de agente en `backend/app/agent.py`: bucle acotado de herramientas para guardar recuerdos cotidianos autorizados y registrar hitos confirmados en el Diario del príncipe. La interfaz móvil autenticada ya llama a `/api/agent`.
+- Límites explícitos: todavía no controla correo, calendario, archivos, compras, reservas ni notificaciones. No afirma ejecutar acciones externas sin conectores reales y confirmación.
 - Persistencia y recuperación del historial de conversaciones; las respuestas se solicitan a OpenAI con `store=false` para no conservarlas como objetos de respuesta en ese servicio.
 - Cabeceras de seguridad HTTP y respuestas API marcadas como `no-store`.
 - Lectura por lotes de versiones de memoria y diario para reducir llamadas a la base de datos.
@@ -97,3 +99,8 @@ Se ha añadido una versión ligera en `docs/` que puede publicarse mediante GitH
 Publicación: GitHub Actions ejecuta `.github/workflows/pages.yml` y publica `docs/` en GitHub Pages. Si Pages no está habilitado para el repositorio, el propietario debe habilitarlo una vez en Settings → Pages → Build and deployment → Source: GitHub Actions.
 
 La versión PWA independiente usa un diseño provisional del retrato; el retrato maestro original sigue pendiente de incorporarse como archivo binario al sitio publicado. La versión backend original se conserva en `backend/` y `supabase/` sin eliminarla.
+
+
+## Diseño de agente
+
+Consulta `docs/AGENT-ARCHITECTURE.md` para las herramientas implementadas, el modelo de permisos, las confirmaciones y las tareas de seguridad pendientes. La publicación estática de GitHub Pages es solo una demo de interfaz y no ejecuta el backend autenticado ni el agente; para la experiencia de agente hay que desplegar el backend y configurar sus secretos en un servidor HTTPS.
