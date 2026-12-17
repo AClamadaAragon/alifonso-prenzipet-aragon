@@ -1,0 +1,14 @@
+name = "alifonso-prenzipet-aragon"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alifonso-memory"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+APP_ORIGIN = "https://josesusk.github.io"
+OPENAI_MODEL = "gpt-6-luna"
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD are configured as Worker secrets/vars.
+# OPENAI_API_KEY must be configured as a Worker secret, never committed here.
