@@ -52,7 +52,7 @@ form.addEventListener("submit",async e=>{
   let inputItems=history.slice(-24).map(m=>({role:m.role,content:m.content}));
   let finalText="",citations=[];
   for(let turn=0;turn<4;turn++){
-   const res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model,instructions,input:inputItems,tools,tool_choice:"auto",max_output_tokens:1400,store:false})});
+   const res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model,reasoning:{effort:"low"},instructions,input:inputItems,tools,tool_choice:"auto",max_output_tokens:1400,store:false})});
    const data=await res.json();if(!res.ok)throw new Error(data.error?.message||"No se pudo contactar con el motor de IA.");
    const output=data.output||[],calls=output.filter(x=>x.type==="function_call");
    if(!calls.length){const content=output.filter(x=>x.type==="message").flatMap(x=>x.content||[]);finalText=(data.output_text||content.filter(x=>x.type==="output_text").map(x=>x.text).join("\n")).trim();citations=content.flatMap(x=>x.annotations||[]).filter(a=>a.type==="url_citation"&&a.url).map(a=>({title:a.title||a.url,url:a.url}));citations=[...new Map(citations.map(x=>[x.url,x])).values()];break}
