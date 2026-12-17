@@ -23,7 +23,7 @@ function addBubble(text, role) {
 function responseLanguage(text) {
   if (languagePreference === "es" || languagePreference === "an") return languagePreference;
   const words = new Set(text.toLocaleLowerCase("es-ES").split(/[^a-záéíóúüñ']/i));
-  const markers = ["güei", "uei", "uey", "charr", "muit", "muito", "ixo", "ixa", "ixe", "ye", "goyo", "ta", "os", "as", "prenzipet", "buen", "diya"];
+  const markers = ["güei", "uei", "uey", "charr", "muit", "muito", "ixo", "ixa", "ixe", "ye", "goyo", "prenzipet", "diya"];
   return markers.some(word => words.has(word)) ? "an" : "es";
 }
 function speak(text) {
