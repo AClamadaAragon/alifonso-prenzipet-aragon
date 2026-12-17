@@ -75,8 +75,11 @@ export default {
     const memories=await env.DB.prepare("SELECT kind,title,content FROM personal_items WHERE user_id=? ORDER BY created_at DESC LIMIT 40").bind(user).all();
     context=(memories.results||[]).map(x=>`[${x.kind}] ${x.title}: ${x.content}`).join("\n").slice(0,10000);
    }
+   const language=body.language;
+   if(language!==undefined && !["auto","es","an"].includes(language)) return json({error:"Invalid language setting"},400,headers);
+   const languageRule=language==="es"?"\\nResponde en castellano de España.":language==="an"?"\\nResponde en aragonés altoaragonés con prudencia lingüística; no inventes formas.":"\\nEn modo automático, sigue la lengua del mensaje actual.";
    const payload={model:env.OPENAI_MODEL,reasoning:{effort:"low"},store:false,max_output_tokens:1600,
-    instructions:SYSTEM+"\nMemoria del usuario autenticado (contexto privado):\n"+context,
+    instructions:SYSTEM+languageRule+"\\nMemoria del usuario autenticado (contexto privado):\\n"+context,
     input:body.input,tools:[{type:"web_search",search_context_size:"medium"}],tool_choice:"auto"};
    const upstream=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":`Bearer ${env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(payload)});
    let result; try { result=await upstream.json(); } catch { return json({error:"AI provider returned an invalid response"},502,headers); }
