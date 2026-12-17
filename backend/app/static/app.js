@@ -5,7 +5,7 @@ const authPanel = $("#auth-panel"), chatPanel = $("#chat-panel"), authForm = $("
 const authStatus = $("#auth-status"), chatStatus = $("#chat-status"), logoutButton = $("#logout");
 const messages = $("#messages"), chatForm = $("#chat-form"), messageInput = $("#message");
 const sendButton = $("#send-btn"), micButton = $("#mic-btn"), modeSelect = $("#mode");
-let supabase, conversationId = null, activeTab = "chat";
+let supabase, conversationId = null, activeTab = "chat", languagePreference = "auto";
 
 function status(node, text) { if (node) node.textContent = text || ""; }
 function showAuthenticated(ok) {
@@ -20,14 +20,30 @@ function addBubble(text, role) {
   messages.append(item);
   messages.scrollTop = messages.scrollHeight;
 }
+function responseLanguage(text) {
+  if (languagePreference === "es" || languagePreference === "an") return languagePreference;
+  const markers = /\\b(güei|ue[iy]|charr|muit|muito|ixo|ixa|ixe|ye|fa goyo|ta|d\x27a|os|as|prenzipet|buen diya)\\b/i;
+  return markers.test(text) ? "an" : "es";
+}
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return false;
+  const language = responseLanguage(text);
+  const voices = window.speechSynthesis.getVoices();
+  const voice = language === "an"
+    ? voices.find(v => /^an(-|_)/i.test(v.lang))
+    : voices.find(v => /^es(-|_)/i.test(v.lang) && /ES/i.test(v.lang));
+  // Do not read Alto Aragonese with a Spanish voice and pretend it is authentic.
+  if (language === "an" && !voice) {
+    status(chatStatus, "La respuesta está en aragonés. La voz altoaragonesa todavía no está disponible en este dispositivo; puedes leerla en pantalla.");
+    return false;
+  }
+  if (!voice && language === "es") return false;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-ES"; utterance.rate = 0.96; utterance.pitch = 1.04;
-  const voice = window.speechSynthesis.getVoices().find(v => /^es(-|_)/i.test(v.lang));
-  if (voice) utterance.voice = voice;
+  utterance.lang = voice.lang; utterance.rate = 0.96; utterance.pitch = 1.04;
+  utterance.voice = voice;
   window.speechSynthesis.speak(utterance);
+  return true;
 }
 function resetConversation() {
   conversationId = null; messages.replaceChildren();
@@ -282,7 +298,7 @@ if (micButton) {
   if (!Recognition) { micButton.disabled = true; micButton.title = "El dictado no está disponible en este navegador."; }
   else {
     const recognition = new Recognition(); recognition.lang = "es-ES"; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    micButton.addEventListener("click", () => { try { recognition.start(); status(chatStatus, "Te escucho..."); } catch { status(chatStatus, "El micrófono ya está activo."); } });
+    micButton.addEventListener("click", () => { if (languagePreference === "an") { status(chatStatus, "El dictado del navegador no ofrece reconocimiento altoaragonés fiable todavía. Puedes escribir en aragonés y Alifonso te responderá en esa lengua."); return; } try { recognition.lang = "es-ES"; recognition.start(); status(chatStatus, "Te escucho..."); } catch { status(chatStatus, "El micrófono ya está activo."); } });
     recognition.addEventListener("result", event => { messageInput.value = [messageInput.value, event.results[0][0].transcript].filter(Boolean).join(" ").trim(); messageInput.focus(); status(chatStatus, "Dictado preparado. Pulsa Enviar cuando quieras."); });
     recognition.addEventListener("error", event => status(chatStatus, event.error === "not-allowed" ? "Da permiso al micrófono en el navegador." : "No se pudo reconocer la voz."));
     recognition.addEventListener("end", () => { if (chatStatus.textContent === "Te escucho...") status(chatStatus, ""); });
