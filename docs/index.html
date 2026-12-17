@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120f"><meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente bilingüe en castellano y aragonés altoaragonés.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./styles.css">
+<title>Alifonso prenzipet D'ARAGÓN</title>
+</head>
+<body>
+<header class="top"><div class="crest">✦</div><div class="brand"><h1>Alifonso <span>prenzipet D'ARAGÓN</span></h1><p>A luenga aragonesa, en a tuya man.</p></div><button id="install" class="ghost" hidden>Instalar</button></header>
+<main>
+<section class="hero"><div class="portrait" aria-label="Retrato oficial de Alifonso"><div class="mountains">♔</div><p>Alifonso</p><small>Príncipe de Aragón</small></div><div><p class="eyebrow">TU COMPAÑERO DIGITAL</p><h2>Una conversación, muchas historias.</h2><p>Charramos en castellano u en aragonés altoaragonés. Sin traducciones forzadas, sin folclore de escaparate.</p></div></section>
+<section class="settings panel">
+<div class="field"><label for="language">Idioma</label><select id="language"><option value="auto">Automático</option><option value="es">Castellano</option><option value="an">Aragonés altoaragonés</option></select></div>
+<div class="field"><label for="model">Modelo</label><input id="model" value="gpt-4.1-mini"></div>
+<div class="field keyfield"><label for="apiKey">Clave API de OpenAI (solo esta sesión)</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-…"><small>No se guarda ni se envía a ningún servidor propio. Necesitas una clave API y su facturación correspondiente.</small></div>
+<button id="clear" class="secondary">Borrar conversación</button>
+</section>
+<section class="chat panel"><div class="chathead"><div><h2>La sala de conversación</h2><p id="status">Te escucho. / Te'n siento.</p></div><button id="voice" class="secondary" title="Leer última respuesta">🔊</button></div><div id="messages" class="messages" aria-live="polite"><article class="bubble assistant">¡Buenas! Soy Alifonso. ¿Qué aventura nos espera güei?</article></div><form id="form"><textarea id="message" rows="2" placeholder="Escribe aquí… / Escribe aquí…" required></textarea><button id="mic" type="button" class="secondary" title="Dictado en castellano">🎙</button><button id="send" type="submit">Enviar</button></form><p class="note">Las conversaciones se guardan únicamente en este dispositivo. No incluyas información delicada.</p></section>
+<section class="panel about"><h2>Cómo habla Alifonso</h2><ul><li>Sigue la lengua que utilices y cambia contigo sin anunciarlo.</li><li>Respeta las variantes altoaragonesas y no inventa formas para aparentar fluidez.</li><li>Distingue la historia documentada de las leyendas.</li><li>Si no está seguro de una forma, lo reconoce con naturalidad.</li></ul></section>
+</main><footer>Huesca · Aragón <span>✦</span> Alifonso prenzipet D'ARAGÓN</footer>
+<script type="module" src="./app.js"></script>
+</body></html>
