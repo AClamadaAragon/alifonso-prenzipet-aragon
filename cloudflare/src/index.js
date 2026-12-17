@@ -37,10 +37,11 @@ export default {
   if(!allowed) return json({error:"Origin not allowed"},403);
   const headers=cors(origin);
   const url=new URL(request.url);
-  if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"alifonso-worker"},200,headers);
+  if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"alifonso-worker",ready:{access:!!(env.ACCESS_TEAM_DOMAIN&&env.ACCESS_AUD),openai:!!env.OPENAI_API_KEY,model:!!env.OPENAI_MODEL,d1:!!env.DB}},200,headers);
   let user;
   try { user=await accessClaims(request,env); }
   catch(e) { return json({error:e.message==="AUTH_REQUIRED"?"Authentication required":"Invalid access token"},401,headers); }
+  if((url.pathname==="/api/memory") && !env.DB) return json({error:"Persistent storage is not configured yet"},503,headers);
   if(url.pathname==="/api/memory" && request.method==="GET") {
    const rows=await env.DB.prepare("SELECT id,kind,title,content,created_at FROM personal_items WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(user).all();
    return json({items:rows.results||[]},200,headers);
@@ -68,9 +69,13 @@ export default {
    if(Number(request.headers.get("Content-Length")||0)>30000) return json({error:"Request too large"},413,headers);
    let body; try { body=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
    if(!Array.isArray(body.input) || body.input.length<1 || body.input.length>30 || body.input.some(m=>!m || !["user","assistant"].includes(m.role) || typeof m.content!=="string" || m.content.length>6000)) return json({error:"Invalid conversation"},400,headers);
-   const memories=await env.DB.prepare("SELECT kind,title,content FROM personal_items WHERE user_id=? ORDER BY created_at DESC LIMIT 40").bind(user).all();
-   const context=(memories.results||[]).map(x=>`[${x.kind}] ${x.title}: ${x.content}`).join("\n").slice(0,10000);
-   const payload={model:env.OPENAI_MODEL||"gpt-6-luna",reasoning:{effort:"low"},store:false,max_output_tokens:1600,
+   if(!env.OPENAI_MODEL) return json({error:"Server AI model is not configured"},503,headers);
+   let context="";
+   if(env.DB) {
+    const memories=await env.DB.prepare("SELECT kind,title,content FROM personal_items WHERE user_id=? ORDER BY created_at DESC LIMIT 40").bind(user).all();
+    context=(memories.results||[]).map(x=>`[${x.kind}] ${x.title}: ${x.content}`).join("\n").slice(0,10000);
+   }
+   const payload={model:env.OPENAI_MODEL,reasoning:{effort:"low"},store:false,max_output_tokens:1600,
     instructions:SYSTEM+"\nMemoria del usuario autenticado (contexto privado):\n"+context,
     input:body.input,tools:[{type:"web_search",search_context_size:"medium"}],tool_choice:"auto"};
    const upstream=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":`Bearer ${env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(payload)});
