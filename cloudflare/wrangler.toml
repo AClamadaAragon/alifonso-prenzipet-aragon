@@ -1,13 +1,18 @@
 name = "alifonso-prenzipet-aragon"
 main = "src/index.js"
 compatibility_date = "2026-12-18"
+workers_dev = true
 
-# D1 is added in a follow-up deployment after the database is created.
-# This first deployment can publish the authenticated Worker shell and health endpoint.
-# Do not add a placeholder database_id: Wrangler correctly rejects it.
+[assets]
+directory = "../docs"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# D1 is added after the database is created.
+# Never commit API keys or placeholder database IDs.
 
 [vars]
-APP_ORIGIN = "https://josesusk.github.io"
+APP_ORIGIN = "https://alifonso-prenzipet-aragon.laclamadauesca.workers.dev"
 OPENAI_MODEL = "gpt-6-luna"
 # ACCESS_TEAM_DOMAIN and ACCESS_AUD are configured after Cloudflare Access is created.
 # OPENAI_API_KEY must be configured as a Worker secret, never committed here.
