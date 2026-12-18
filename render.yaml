@@ -9,6 +9,11 @@ services:
     envVars:
       - key: ENVIRONMENT
         value: production
+      - key: PYTHON_VERSION
+        value: "3.12"
+      # Sin clave OpenAI: Alifonso responde con el proveedor gratuito
+      # (api.free.ai + pollinations de reserva). OPENAI_API_KEY es opcional;
+      # si algún día se rellena, OpenAI pasa a ser el primer proveedor.
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
