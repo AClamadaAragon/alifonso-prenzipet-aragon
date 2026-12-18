@@ -18,11 +18,11 @@ class Store:
             h["Prefer"] = prefer
         return h
 
-    async def request(self, method: str, table: str, *, params=None, payload=None):
+    async def request(self, method: str, table: str, *, params=None, payload=None, prefer: str | None = None):
         try:
             async with httpx.AsyncClient(timeout=20) as client:
                 response = await client.request(method, f"{self.base}/{table}",
-                    headers=self.headers("return=representation"), params=params, json=payload)
+                    headers=self.headers(prefer or "return=representation"), params=params, json=payload)
             if response.status_code >= 400:
                 # Avoid exposing database internals or secrets to clients.
                 raise HTTPException(status_code=502, detail="Error al guardar o consultar los datos.")
@@ -129,3 +129,20 @@ class Store:
             return rows[0] if rows else await self.get_preferences(user_id)
         rows = await self.request("POST", "preferences", payload={"user_id": user_id, **values})
         return rows[0] if rows else await self.get_preferences(user_id)
+
+    async def rating_summary(self, user_id: str) -> dict:
+        """Media y número de valoraciones de todos, más mi voto (sin exponer votantes)."""
+        rows = await self.request("GET", "ratings", params={"select": "shields", "limit": "10000"})
+        mine = await self.request("GET", "ratings", params={"user_id": f"eq.{user_id}", "select": "shields"})
+        count = len(rows)
+        average = round(sum(row["shields"] for row in rows) / count, 1) if count else None
+        return {"average": average, "count": count,
+                "my_shields": mine[0]["shields"] if mine else None}
+
+    async def set_rating(self, user_id: str, shields: int) -> dict:
+        """Un voto por usuario registrado; votar de nuevo lo cambia (upsert por user_id)."""
+        await self.request(
+            "POST", "ratings", params={"on_conflict": "user_id"},
+            payload={"user_id": user_id, "shields": shields},
+            prefer="resolution=merge-duplicates,return=representation")
+        return await self.rating_summary(user_id)

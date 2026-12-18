@@ -82,6 +82,10 @@ class JournalVersion(BaseModel):
     consent: bool = False
 
 
+class RatingUpdate(BaseModel):
+    shields: int = Field(ge=1, le=5)
+
+
 class PreferencesUpdate(BaseModel):
     auto_save_non_sensitive: bool | None = None
     quiet_hours: dict | None = None
@@ -314,6 +318,18 @@ async def update_preferences(body: PreferencesUpdate, user: AuthenticatedUser = 
     if values.get("auto_save_non_sensitive") is True:
         raise HTTPException(status_code=409, detail="El guardado automático aún no está disponible; los recuerdos se guardan manualmente.")
     return await Store().update_preferences(user.id, values)
+
+
+@app.get("/api/rating", tags=["rating"])
+async def rating(user: AuthenticatedUser = Depends(current_user)):
+    """Media de escudos, número de valoraciones y mi voto."""
+    return await Store().rating_summary(user.id)
+
+
+@app.put("/api/rating", tags=["rating"])
+async def set_rating(body: RatingUpdate, user: AuthenticatedUser = Depends(current_user)):
+    """Vota de 1 a 5 escudos de Aragón; un voto por usuario, se puede cambiar."""
+    return await Store().set_rating(user.id, body.shields)
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
