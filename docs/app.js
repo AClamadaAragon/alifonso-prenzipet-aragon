@@ -4,7 +4,7 @@ let lastReply="",history=[];
 const HISTORY_KEY="alifonso-static-history-v3", MEMORY_KEY="alifonso-local-memories-v1", DIARY_KEY="alifonso-local-diary-v1", WORKER_KEY="alifonso-worker-url-v1";
 const readStore=key=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-workerInput.value=localStorage.getItem(WORKER_KEY)||"";
+workerInput.value=localStorage.getItem(WORKER_KEY)||"https://alifonso-prenzipet-aragon.laclamadauesca.workers.dev";
 history=readStore(HISTORY_KEY);
 for(const m of history.slice(-40))bubble(m.content,m.role,false,m.citations||[]);
 if(!history.length)bubble("¡Buenas! Soy Alifonso. ¿Qué aventura nos espera güei?","assistant",false);
