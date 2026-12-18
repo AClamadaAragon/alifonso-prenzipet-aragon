@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const messages=$("#messages"),form=$("#form"),input=$("#message"),workerInput=$("#workerUrl");
-let lastReply="",history=[];
+let lastReply="",history=[],voiceMode=false,activeRecognition=null;
 const HISTORY_KEY="alifonso-static-history-v3", MEMORY_KEY="alifonso-local-memories-v1", DIARY_KEY="alifonso-local-diary-v1", WORKER_KEY="alifonso-worker-url-v1";
 const readStore=key=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
@@ -48,7 +48,7 @@ $("#memory").onclick=async()=>{const items=await listPersonalItems("memory");con
 $("#diary").onclick=async()=>{const items=await listPersonalItems("diary");const text=items.length?items.map((x,i)=>(i+1)+". "+x.title+"\n"+(x.content||x.body||"")).join("\n\n"):"El Diario del príncipe todavía está vacío.";alert(text+"\n\nPulsa Aceptar para añadir una entrada.");await addPersonalItem("diary")};
 $("#exportData").onclick=()=>{const data={memories:readStore(MEMORY_KEY),diary:readStore(DIARY_KEY),history};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="alifonso-datos-locales.json";a.click();URL.revokeObjectURL(url)};
 form.addEventListener("submit",async e=>{
- e.preventDefault();const userText=input.value.trim();if(!userText)return;
+ e.preventDefault();const userText=input.value.trim();if(!userText)return;form.dataset.busy="true";
  input.value="";bubble(userText,"user");const send=$("#send");send.disabled=true;status("Alifonso está pensando…");
  try{
   const lang=$("#language").value;
@@ -58,12 +58,33 @@ form.addEventListener("submit",async e=>{
   const textOut=(result.output_text||output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n")).trim();
   if(!textOut)throw new Error("El motor no ha devuelto una respuesta legible.");
   const citations=output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).flatMap(x=>x.annotations||[]).filter(a=>a.type==="url_citation"&&a.url).map(a=>({title:a.title||a.url,url:a.url}));
-  lastReply=textOut;bubble(textOut,"assistant",true,[...new Map(citations.map(x=>[x.url,x])).values()]);status("Conectado. Aquí estoy. / Aquí soi.");
+  lastReply=textOut;bubble(textOut,"assistant",true,[...new Map(citations.map(x=>[x.url,x])).values()]);status("Conectado. Aquí estoy. / Aquí soi.");if(voiceMode)speak(lastReply,listenForTurn);
  }catch(err){status("No se pudo conectar: "+err.message);bubble("No he podido llegar al motor de Alifonso. Comprueba que el backend esté desplegado y que la dirección HTTPS sea correcta. Si el acceso protegido no está configurado, tendrás que iniciar sesión en Cloudflare Access.","assistant",false)}
- finally{send.disabled=false;input.focus()}
+ finally{form.dataset.busy="";send.disabled=false;input.focus();if(voiceMode&&speechSynthesis?.speaking===false&&!activeRecognition?.onend)setTimeout(listenForTurn,500)}
 });
 workerInput.addEventListener("change",()=>{const v=workerInput.value.trim();if(v)localStorage.setItem(WORKER_KEY,v);else localStorage.removeItem(WORKER_KEY)});
-$("#voice").onclick=()=>{if(!lastReply){status("Todavía no hay una respuesta para leer.");return}const voices=speechSynthesis.getVoices();const voice=voices.find(v=>/^es(-|_)/i.test(v.lang)&&/ES/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));if(!voice){status("No hay una voz castellana disponible en el dispositivo.");return}const u=new SpeechSynthesisUtterance(lastReply);u.voice=voice;u.lang=voice.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)};
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(Recognition){$("#mic").onclick=()=>{if($("#language").value==="an"){status("El dictado altoaragonés no está validado. Escribe tu mensaje para conservar la lengua.");return}const r=new Recognition();r.lang="es-ES";r.onresult=e=>{input.value=e.results[0][0].transcript;input.focus()};r.onerror=()=>status("No se pudo usar el micrófono.");r.start();status("Te escucho…")}}else $("#mic").disabled=true;
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function speak(text,onend){
+ if(!("speechSynthesis" in window)){status("La lectura de voz no está disponible en este dispositivo.");onend?.();return}
+ const voices=speechSynthesis.getVoices();
+ const voice=voices.find(v=>/^es(-|_)/i.test(v.lang)&&/ES/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));
+ const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang="es-ES";u.rate=.96;u.onend=()=>onend?.();u.onerror=()=>onend?.();speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+$("#voice").onclick=()=>{if(!lastReply){status("Todavía no hay una respuesta para leer.");return}speak(lastReply)};
+function listenForTurn(){
+ if(!voiceMode||!Recognition)return;
+ activeRecognition=new Recognition();activeRecognition.lang="es-ES";activeRecognition.interimResults=false;activeRecognition.maxAlternatives=1;
+ activeRecognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||"";if(heard.trim()){input.value=heard;form.requestSubmit()}};
+ activeRecognition.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){voiceMode=false;$("#talk").textContent="🎧 Conversar";$("#talk").setAttribute("aria-pressed","false");status("No tengo permiso para usar el micrófono.");}else status("No he entendido bien. Puedes repetir o escribir el mensaje.")};
+ activeRecognition.onend=()=>{if(voiceMode&&!form.dataset.busy)setTimeout(listenForTurn,500)};
+ try{activeRecognition.start();status("Te escucho…")}catch{status("No se ha podido iniciar el micrófono.")}
+}
+$("#talk").onclick=()=>{
+ if(voiceMode){voiceMode=false;activeRecognition?.stop();speechSynthesis?.cancel();$("#talk").textContent="🎧 Conversar";$("#talk").setAttribute("aria-pressed","false");status("Conversación por voz pausada.");return}
+ if(!Recognition||!("speechSynthesis"in window)){status("Este navegador no ofrece conversación por voz. Puedes seguir escribiendo y usar la lectura de respuestas.");return}
+ voiceMode=true;$("#talk").textContent="⏹ Terminar";$("#talk").setAttribute("aria-pressed","true");listenForTurn();
+};
+if(!Recognition)$("#mic").disabled=true;
+else $("#mic").onclick=()=>{const r=new Recognition();r.lang="es-ES";r.interimResults=false;r.onresult=e=>{input.value=e.results[0][0].transcript;input.focus()};r.onerror=()=>status("No se pudo usar el micrófono.");r.start();status("Te escucho…")};
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#install").hidden=false});$("#install").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#install").hidden=true}};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
