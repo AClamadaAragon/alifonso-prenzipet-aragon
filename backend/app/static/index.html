@@ -3,80 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17243a">
-  <meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente virtual de historia y cultura aragonesa.">
+  <meta name="theme-color" content="#2a1a12">
+  <meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente bilingüe por voz.">
+  <title>Alifonso prenzipet D'ARAGÓN</title>
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
-  <title>Alifonso prenzipet D'ARAGÓN</title>
+  <link rel="preload" as="image" href="/static/alifonso/saludando.webp">
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <div class="crest" aria-hidden="true">A</div>
-      <div><p class="eyebrow">ASISTENTE VIRTUAL</p><h1>Alifonso <span>prenzipet D'ARAGÓN</span></h1></div>
-      <button id="logout" class="quiet hidden" type="button">Salir</button>
-    </header>
-
-    <section id="auth-panel" class="panel auth-panel">
-      <p class="eyebrow">BIENVENIDO</p>
-      <h2>Una conversación, muchas historias.</h2>
-      <p class="muted">Entra en tu espacio personal para conversar con Alifonso.</p>
-      <form id="auth-form">
-        <label for="email">Correo electrónico</label>
-        <input id="email" type="email" autocomplete="email" required placeholder="tu correo">
-        <label for="password">Contraseña</label>
-        <input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo 8 caracteres">
-        <div class="actions">
-          <button type="submit" id="login-btn">Entrar</button>
-          <button type="button" id="signup-btn" class="secondary">Crear cuenta</button>
-        </div>
-        <button type="button" id="recover-btn" class="quiet">He olvidado mi contraseña</button>
-        <div id="recovery-form" class="hidden"><label for="new-password">Nueva contraseña</label><input id="new-password" type="password" minlength="8" autocomplete="new-password"><button type="button" id="save-password-btn">Guardar nueva contraseña</button></div>
-      </form>
-      <p id="auth-status" class="status" role="status"></p>
-      <p class="tiny">La creación de cuenta puede requerir confirmar tu correo. No compartas tu contraseña.</p>
-    </section>
-
-    <section id="chat-panel" class="chat-panel hidden">
-      <div class="welcome panel">
-        <div><p class="eyebrow">PALACIO DIGITAL</p><h2>¡Bienvenido!</h2><p class="muted">Soy Alifonso. ¿Qué aventura o conversación nos espera hoy?</p></div>
-        <div class="portrait-frame"><img class="portrait-image" src="/static/alifonso-original.png" alt="Alifonso prenzipet D'ARAGÓN, retrato oficial de cuerpo entero" fetchpriority="high" onerror="this.style.display='none';this.nextElementSibling.textContent='Retrato maestro pendiente de publicar'"><span class="portrait-caption">Príncipe de Aragón</span></div>
-      </div>
-      <section id="rating-panel" class="panel rating-panel" aria-label="Valoración de la app">
-        <div><p class="eyebrow">VALURACIÓN</p><h2>Valora a Alifonso</h2>
-        <p class="muted">Toca los escudos de Aragón: de 1 a 5. Tu voto es único y puedes cambiarlo cuando quieras.</p></div>
-        <div class="shields" role="group" aria-label="Escudos de Aragón"><button type="button" class="shield-btn" data-shields="1" aria-label="Valorar con 1 escudo"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="escudo-1"><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z"/></clipPath></defs><g clip-path="url(#escudo-1)"><rect width="40" height="48" fill="#f2c230"/><rect x="7" width="6" height="48" fill="#c60b1e"/><rect x="17" width="6" height="48" fill="#c60b1e"/><rect x="27" width="6" height="48" fill="#c60b1e"/></g><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z" fill="none" stroke="#8a6d2f" stroke-width="2"/></svg></button><button type="button" class="shield-btn" data-shields="2" aria-label="Valorar con 2 escudos"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="escudo-2"><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z"/></clipPath></defs><g clip-path="url(#escudo-2)"><rect width="40" height="48" fill="#f2c230"/><rect x="7" width="6" height="48" fill="#c60b1e"/><rect x="17" width="6" height="48" fill="#c60b1e"/><rect x="27" width="6" height="48" fill="#c60b1e"/></g><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z" fill="none" stroke="#8a6d2f" stroke-width="2"/></svg></button><button type="button" class="shield-btn" data-shields="3" aria-label="Valorar con 3 escudos"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="escudo-3"><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z"/></clipPath></defs><g clip-path="url(#escudo-3)"><rect width="40" height="48" fill="#f2c230"/><rect x="7" width="6" height="48" fill="#c60b1e"/><rect x="17" width="6" height="48" fill="#c60b1e"/><rect x="27" width="6" height="48" fill="#c60b1e"/></g><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z" fill="none" stroke="#8a6d2f" stroke-width="2"/></svg></button><button type="button" class="shield-btn" data-shields="4" aria-label="Valorar con 4 escudos"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="escudo-4"><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z"/></clipPath></defs><g clip-path="url(#escudo-4)"><rect width="40" height="48" fill="#f2c230"/><rect x="7" width="6" height="48" fill="#c60b1e"/><rect x="17" width="6" height="48" fill="#c60b1e"/><rect x="27" width="6" height="48" fill="#c60b1e"/></g><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z" fill="none" stroke="#8a6d2f" stroke-width="2"/></svg></button><button type="button" class="shield-btn" data-shields="5" aria-label="Valorar con 5 escudos"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="escudo-5"><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z"/></clipPath></defs><g clip-path="url(#escudo-5)"><rect width="40" height="48" fill="#f2c230"/><rect x="7" width="6" height="48" fill="#c60b1e"/><rect x="17" width="6" height="48" fill="#c60b1e"/><rect x="27" width="6" height="48" fill="#c60b1e"/></g><path d="M4 3h32v22c0 10-7 16-16 20C11 41 4 35 4 25z" fill="none" stroke="#8a6d2f" stroke-width="2"/></svg></button></div>
-        <p id="rating-summary" class="rating-summary">Cargando valoraciones…</p>
-        <p id="rating-status" class="status" role="status"></p>
-      </section>
-      <div class="toolbar">
-        <label for="mode">Modo</label>
-        <select id="mode">
-          <option value="conversation">Conversación</option>
-          <option value="explorer">Explorador</option>
-          <option value="learning">Aprendizaje</option>
-        </select>
-        <button id="new-chat" class="secondary small" type="button">Nueva conversación</button>
-      </div>
-      <nav class="workspace-tabs" aria-label="Espacio personal"><button class="secondary small" id="tab-chat" type="button">Conversación</button><button class="secondary small" id="tab-history" type="button">Historial</button><button class="secondary small" id="tab-memory" type="button">Mi memoria</button><button class="secondary small" id="tab-journal" type="button">Diario del príncipe</button><button class="secondary small" id="tab-settings" type="button">Preferencias</button></nav>
-      <section id="history-panel" class="panel workspace hidden"><h2>Conversaciones anteriores</h2><p class="muted">Tus conversaciones quedan guardadas en tu espacio privado.</p><div id="history-list" class="record-list"></div></section>
-      <section id="memory-panel" class="panel workspace hidden"><h2>Mi memoria</h2><p class="muted">Consulta tus recuerdos, conserva versiones y decide cuál está vigente.</p><form id="memory-form"><label for="memory-title">Título del recuerdo</label><input id="memory-title" maxlength="160" required><label for="memory-content">Contenido</label><textarea id="memory-content" rows="3" maxlength="8000" required></textarea><label class="checkline"><input id="memory-sensitive" type="checkbox"> Es un dato delicado</label><label class="checkline"><input id="memory-consent" type="checkbox"> Doy mi consentimiento expreso para guardarlo</label><button type="submit">Guardar recuerdo</button></form><div class="actions"><button id="memory-export" class="secondary" type="button">Exportar recuerdos</button><button id="memory-refresh" class="secondary" type="button">Actualizar</button><button id="memory-clear" class="secondary" type="button">Vaciar memoria</button></div><div id="memory-list" class="record-list"></div></section>
-      <section id="journal-panel" class="panel workspace hidden"><h2>Diario del príncipe</h2><p class="muted">Crónica personal, proyectos, aprendizajes, descubrimientos y momentos especiales.</p><form id="journal-form"><label for="journal-category">Categoría</label><select id="journal-category"><option value="personal_chronicle">Crónica personal</option><option value="projects">Proyectos</option><option value="learning">Aprendizajes</option><option value="discoveries">Descubrimientos</option><option value="special_moments">Momentos especiales</option></select><label for="journal-title">Título</label><input id="journal-title" maxlength="180" required><label for="journal-body">Relato</label><textarea id="journal-body" rows="4" maxlength="12000" required></textarea><label class="checkline"><input id="journal-sensitive" type="checkbox"> Contiene un dato delicado</label><label class="checkline"><input id="journal-consent" type="checkbox"> Doy mi consentimiento expreso para guardarlo</label><button type="submit">Añadir al diario</button></form><div class="actions"><button id="journal-refresh" class="secondary" type="button">Actualizar diario</button><button id="journal-export" class="secondary" type="button">Exportar diario</button><button id="journal-clear" class="secondary" type="button">Vaciar diario</button></div><div id="journal-list" class="record-list"></div></section>
-      <section id="settings-panel" class="panel workspace hidden"><h2>Preferencias y privacidad</h2><p class="muted">Tú decides cómo se comporta Alifonso y qué se conserva.</p><label for="language-pref">Idioma de respuesta</label><select id="language-pref"><option value="auto">Automático (seguir la conversación)</option><option value="es">Castellano de España</option><option value="an">Aragonés altoaragonés</option></select><p class="tiny">El cambio se aplica a las siguientes respuestas. Puedes volver a cambiarlo cuando quieras.</p><div class="record-card"><h3>Memoria automática</h3><p>Está desactivada. Los recuerdos se guardan manualmente y los datos delicados requieren tu consentimiento expreso.</p><p class="tiny">El guardado automático todavía no está disponible; no se activará por error.</p></div><p id="settings-status" class="status" role="status"></p></section>
-      <section id="chat-workspace">
-      <div id="messages" class="messages" aria-live="polite">
-        <div class="bubble assistant">¡Buenas! Soy Alifonso. Ya estoy aquí para charlar contigo.</div>
-      </div>
-      <form id="chat-form" class="composer">
-        <textarea id="message" rows="2" maxlength="12000" placeholder="Escribe tu mensaje..." required></textarea>
-        <button id="mic-btn" class="secondary" type="button" aria-label="Dictar mensaje" title="Dictar mensaje">🎙</button>
-        <button id="send-btn" type="submit" aria-label="Enviar mensaje">Enviar</button>
-      </form>
-      <p id="chat-status" class="status" role="status"></p>
-      </section>
-    </section>
-    <footer>Alifonso prenzipet D'ARAGÓN <span>·</span> Primera versión de pruebas</footer>
+  <main id="stage" aria-label="Alifonso prenzipet d'Aragón">
+    <img id="prince-a" class="prince visible" src="/static/alifonso/saludando.webp" alt="Alifonso, prenzipet d'Aragón">
+    <img id="prince-b" class="prince" alt="" aria-hidden="true">
+    <div id="rating" aria-label="Valora a Alifonso con escudos de Aragón"></div>
+    <p id="subtitle" class="hidden" aria-live="polite"></p>
+    <p id="hint">Toca a Alifonso y habla</p>
+    <button id="cc" type="button" aria-label="Subtítulos" aria-pressed="false">CC</button>
+    <button id="mic" type="button" aria-label="Hablar con Alifonso">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6.5-3.5a6.5 6.5 0 0 1-13 0H4a8 8 0 0 0 7 7.94V22h2v-2.56A8 8 0 0 0 20 11.5h-1.5Z"/></svg>
+    </button>
   </main>
   <script type="module" src="/static/app.js"></script>
 </body>
