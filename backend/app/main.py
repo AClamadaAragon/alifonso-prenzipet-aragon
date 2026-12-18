@@ -13,7 +13,7 @@ from .config import get_settings
 from .personality import CHARACTER_NAME, MODES, instructions_for_mode, instructions_for_language
 from .storage import Store
 from .agent import run_agent
-from .aragones import corregir_aragones, respuesta_en_aragones
+from .aragones import corregir_aragones, parece_aragones, respuesta_en_aragones
 from .knowledge import bloque_fuentes_completo, corregir_invenciones
 from .llm import complete
 
@@ -42,6 +42,8 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     conversation_id: UUID | None = None
     mode: str = Field(default="conversation", pattern="^(conversation|explorer|learning)$")
+    # Idioma detectado por la voz en el cliente: es, an o auto.
+    language: str = Field(default="auto", pattern="^(auto|es|an)$")
 
 
 class ChatResponse(BaseModel):
@@ -49,6 +51,7 @@ class ChatResponse(BaseModel):
     reply: str
     mode: str
     agent_actions: list[str] = []
+    language: str = "es"
 
 
 class MemoryCreate(BaseModel):
@@ -145,6 +148,7 @@ async def get_modes():
 @app.post("/api/chat", response_model=ChatResponse, tags=["assistant"])
 async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
     settings = get_settings()
+    settings = get_settings()
     store = Store()
     if body.conversation_id:
         conversation = await store.get_conversation(user.id, str(body.conversation_id))
@@ -161,7 +165,7 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     memory_context = "\n".join(memory_lines)[:6000]
     instructions = instructions_for_mode(body.mode)
     preferences = await store.get_preferences(user.id)
-    language = preferences.get("language", "auto")
+    language = body.language if body.language != "auto" else preferences.get("language", "auto")
     instructions += "\n\n" + instructions_for_language(language)
     if memory_context:
         instructions += "\n\nContexto de recuerdos no delicados guardados por la persona (úsalos con discreción y nunca los presentes como infalibles):\n" + memory_context
@@ -183,12 +187,15 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     except Exception as exc:
         raise HTTPException(status_code=502, detail="No se pudo generar la respuesta. Inténtalo de nuevo.") from exc
     await store.add_message(user.id, conversation_id, "assistant", reply)
-    return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode)
+    reply_language = "an" if respuesta_en_aragones(language, body.message, reply) else "es"
+    return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode,
+                        language=reply_language)
 
 
 @app.post("/api/agent", response_model=ChatResponse, tags=["agent"])
 async def agent_chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
     """Alifonso's agent endpoint: conversation plus explicitly scoped personal-data tools."""
+    settings = get_settings()
     store = Store()
     if body.conversation_id:
         conversation = await store.get_conversation(user.id, str(body.conversation_id))
@@ -202,17 +209,23 @@ async def agent_chat(body: ChatRequest, user: AuthenticatedUser = Depends(curren
     # The current message is supplied separately to the agent to avoid duplication.
     history = rows[:-1] if rows and rows[-1]["role"] == "user" else rows
     preferences = await store.get_preferences(user.id)
+    language = body.language if body.language != "auto" else preferences.get("language", "auto")
     try:
         reply = await run_agent(
-            body.message, body.mode, preferences.get("language", "auto"),
+            body.message, body.mode, language,
             history, user.id
         )
     except HTTPException:
         raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Alifonso no ha podido completar la tarea. Inténtalo de nuevo.") from exc
+    if respuesta_en_aragones(language, body.message, reply):
+        reply = corregir_aragones(reply)
+    reply = corregir_invenciones(reply)
     await store.add_message(user.id, conversation_id, "assistant", reply)
-    return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode, agent_actions=[])
+    reply_language = "an" if respuesta_en_aragones(language, body.message, reply) else "es"
+    return ChatResponse(conversation_id=conversation_id, reply=reply, mode=body.mode,
+                        agent_actions=[], language=reply_language)
 
 
 @app.get("/api/conversations", tags=["assistant"])
