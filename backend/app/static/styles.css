@@ -43,3 +43,13 @@ footer{text-align:center;color:#8391a5;font-size:11px;padding:30px 0 4px}footer 
 .record-card p{white-space:pre-wrap;overflow-wrap:anywhere}
 .record-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .record-controls button{font-size:12px;padding:8px 10px}
+
+.rating-panel{margin:12px 0 18px}
+.rating-panel h2{margin:4px 0 6px}
+.shields{display:flex;gap:10px;margin:14px 0 8px}
+.shield-btn{background:none;border:0;padding:4px;cursor:pointer;line-height:0}
+.shield-btn svg{width:44px;height:53px;filter:grayscale(1);opacity:.35;transition:filter .15s,opacity .15s,transform .15s}
+.shield-btn.filled svg{filter:none;opacity:1}
+.shield-btn:hover svg,.shield-btn:focus-visible svg{transform:scale(1.12)}
+.rating-summary{color:var(--gold);font-weight:600;margin:6px 0 0}
+@media(max-width:480px){.shield-btn svg{width:38px;height:46px}.shields{gap:6px}}

@@ -195,14 +195,14 @@ async function start() {
     supabase = createClient(config.supabase_url, config.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     const { data: { session } } = await supabase.auth.getSession();
     showAuthenticated(Boolean(session));
-    if (session) loadPreferences();
+    if (session) { loadPreferences(); loadRating(); }
     supabase.auth.onAuthStateChange((event, sessionNow) => {
       if (event === "PASSWORD_RECOVERY") {
         showAuthenticated(false);
         $("#recovery-form").classList.remove("hidden");
       } else {
         showAuthenticated(Boolean(sessionNow));
-        if (sessionNow) loadPreferences();
+        if (sessionNow) { loadPreferences(); loadRating(); }
       }
     });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -310,6 +310,37 @@ if (micButton) {
     recognition.addEventListener("end", () => { if (chatStatus.textContent === "Te escucho...") status(chatStatus, ""); });
   }
 }
+
+
+let myShields = null;
+function paintShields(active) {
+  document.querySelectorAll(".shield-btn").forEach(btn => {
+    btn.classList.toggle("filled", Number(btn.dataset.shields) <= (active || 0));
+  });
+}
+function showRating(data) {
+  myShields = data.my_shields;
+  paintShields(myShields);
+  const summary = $("#rating-summary");
+  summary.textContent = data.count
+    ? `Media: ${String(data.average).replace(".", ",")} escudos · ${data.count} valoración${data.count === 1 ? "" : "es"}${myShields ? ` · Tu voto: ${myShields}` : ""}`
+    : "Todavía no hay valoraciones. ¡Sé la primera persona en votar!";
+}
+async function loadRating() {
+  try { showRating(await api("/api/rating")); }
+  catch (e) { status($("#rating-status"), e.message); }
+}
+document.querySelectorAll(".shield-btn").forEach(btn => {
+  btn.addEventListener("mouseenter", () => paintShields(Number(btn.dataset.shields)));
+  btn.addEventListener("mouseleave", () => paintShields(myShields));
+  btn.addEventListener("click", async () => {
+    const shields = Number(btn.dataset.shields);
+    try {
+      showRating(await api("/api/rating", { method: "PUT", body: JSON.stringify({ shields }) }));
+      status($("#rating-status"), `¡Grazias! Has valorado a Alifonso con ${shields} escudo${shields === 1 ? "" : "s"}.`);
+    } catch (e) { status($("#rating-status"), e.message); paintShields(myShields); }
+  });
+});
 
 async function loadPreferences() {
   const node = $("#language-pref");
