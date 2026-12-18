@@ -282,3 +282,13 @@ alter table public.preferences alter column auto_save_non_sensitive set default 
 
 -- Until automatic memory review is implemented, do not leave a misleading enabled flag.
 update public.preferences set auto_save_non_sensitive = false where auto_save_non_sensitive = true;
+
+-- Valoración de la app con escudos de Aragón (1 a 5), un voto por usuario.
+-- RLS activado sin políticas de navegador: acceso solo vía backend service-role.
+create table if not exists public.ratings (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  shields integer not null check (shields between 1 and 5),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.ratings enable row level security;
