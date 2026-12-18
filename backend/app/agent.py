@@ -2,15 +2,17 @@
 import json
 from datetime import datetime, timezone
 
-from openai import AsyncOpenAI
 
-from .config import get_settings
+from .aragones import corregir_aragones, respuesta_en_aragones
+from .knowledge import bloque_fuentes_completo, corregir_invenciones
+from .llm import complete
 from .personality import CHARACTER_NAME, instructions_for_mode, instructions_for_language
 from .storage import Store
 
 TOOLS = [
     {
         "type": "function",
+        "function": {
         "name": "save_everyday_memory",
         "description": "Guarda un recuerdo cotidiano no delicado que la persona haya pedido recordar explícitamente o que sea claramente útil y no sensible. Nunca guardes datos delicados, credenciales, salud, política, religión o información íntima. Si hay duda, pregunta primero.",
         "parameters": {
@@ -23,9 +25,11 @@ TOOLS = [
             "additionalProperties": False
         },
         "strict": True
+        }
     },
     {
         "type": "function",
+        "function": {
         "name": "write_prince_diary",
         "description": "Añade al Diario del príncipe un hito de proyecto, aprendizaje, descubrimiento o momento especial. Solo registra acontecimientos que la persona haya confirmado o pedido documentar. No guardes datos delicados sin consentimiento explícito.",
         "parameters": {
@@ -39,14 +43,13 @@ TOOLS = [
             "additionalProperties": False
         },
         "strict": True
+        }
     }
 ]
 
 
 async def run_agent(message: str, mode: str, language: str, history: list[dict], user_id: str) -> str:
     """Run a bounded Responses API tool loop and return the agent's final answer."""
-    settings = get_settings()
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
     store = Store()
     memories = await store.list_memories(user_id)
     memory_lines = [
@@ -72,33 +75,31 @@ CONTEXTO ACTUAL: {datetime.now(timezone.utc).isoformat()}
 """
     if memory_lines:
         instructions += "\nRecuerdos cotidianos vigentes:\n" + "\n".join(memory_lines)[:5000]
+    instructions += await bloque_fuentes_completo(message, mode)
 
     input_items = [{"role": row["role"], "content": row["content"]} for row in history[-16:]]
     input_items.append({"role": "user", "content": message})
     for _ in range(4):
-        response = await client.responses.create(
-            model=settings.openai_model,
-            instructions=instructions,
-            input=input_items,
-            tools=TOOLS,
-            tool_choice="auto",
-            max_output_tokens=1400,
-            store=False,
-        )
-        calls = [item for item in response.output if getattr(item, "type", None) == "function_call"]
+        answer, calls = await complete(instructions, input_items, tools=TOOLS, max_tokens=900, revisar_aragones=respuesta_en_aragones(language, message, ''))
         if not calls:
-            answer = (response.output_text or "").strip()
-            return answer or "No he podido formular una respuesta. ¿Lo intentamos de otra manera?"
-        input_items.extend(response.output)
+            final = corregir_aragones(answer) if respuesta_en_aragones(language, message, answer) else answer
+            final = corregir_invenciones(final)
+            return final or "No he podido formular una respuesta. ¿Lo intentamos de otra manera?"
+        input_items.append({
+            "role": "assistant", "content": answer or None,
+            "tool_calls": [{"id": c.id, "type": "function",
+                            "function": {"name": c.function.name, "arguments": c.function.arguments}}
+                           for c in calls],
+        })
         for call in calls:
             try:
-                args = json.loads(call.arguments)
-                if call.name == "save_everyday_memory":
+                args = json.loads(call.function.arguments)
+                if call.function.name == "save_everyday_memory":
                     result = await store.create_memory(
                         user_id, args["title"].strip(), args["content"].strip(), False, None
                     )
                     output = {"success": True, "memory_id": result}
-                elif call.name == "write_prince_diary":
+                elif call.function.name == "write_prince_diary":
                     result = await store.create_journal(
                         user_id, args["category"], args["title"].strip(),
                         args["body"].strip(), False, None
@@ -109,8 +110,7 @@ CONTEXTO ACTUAL: {datetime.now(timezone.utc).isoformat()}
             except Exception:
                 output = {"success": False, "error": "No se pudo completar la acción. No afirmes que se ha guardado."}
             input_items.append({
-                "type": "function_call_output",
-                "call_id": call.call_id,
-                "output": json.dumps(output, ensure_ascii=False)
+                "role": "tool", "tool_call_id": call.id,
+                "content": json.dumps(output, ensure_ascii=False)
             })
     return "He alcanzado el límite de acciones de esta respuesta. Te resumo lo que he podido hacer hasta aquí."

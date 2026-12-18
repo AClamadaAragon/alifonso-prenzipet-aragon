@@ -6,7 +6,6 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 from .auth import AuthenticatedUser, current_user
@@ -14,6 +13,9 @@ from .config import get_settings
 from .personality import CHARACTER_NAME, MODES, instructions_for_mode, instructions_for_language
 from .storage import Store
 from .agent import run_agent
+from .aragones import corregir_aragones, respuesta_en_aragones
+from .knowledge import bloque_fuentes_completo, corregir_invenciones
+from .llm import complete
 
 app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.5.0")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -97,6 +99,13 @@ async def home():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker():
+    """Servido desde la raíz para que su alcance controle / (instalable en Android)."""
+    return FileResponse(STATIC_DIR / "sw.js", media_type="application/javascript",
+                        headers={"Service-Worker-Allowed": "/"})
+
+
 @app.get("/health", tags=["system"])
 async def health() -> dict[str, str]:
     return {"status": "ok", "service": "alifonso-backend"}
@@ -107,7 +116,6 @@ async def readiness() -> dict[str, str]:
     """Render readiness check: do not report ready until required secrets exist."""
     settings = get_settings()
     required = (
-        settings.openai_api_key,
         settings.supabase_url,
         settings.supabase_anon_key,
         settings.supabase_service_role_key,
@@ -133,8 +141,6 @@ async def get_modes():
 @app.post("/api/chat", response_model=ChatResponse, tags=["assistant"])
 async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
     settings = get_settings()
-    if not settings.openai_api_key:
-        raise HTTPException(status_code=503, detail="El motor de IA aún no está configurado.")
     store = Store()
     if body.conversation_id:
         conversation = await store.get_conversation(user.id, str(body.conversation_id))
@@ -155,15 +161,17 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
     instructions += "\n\n" + instructions_for_language(language)
     if memory_context:
         instructions += "\n\nContexto de recuerdos no delicados guardados por la persona (úsalos con discreción y nunca los presentes como infalibles):\n" + memory_context
+    instructions += await bloque_fuentes_completo(body.message, body.mode)
     try:
-        result = await AsyncOpenAI(api_key=settings.openai_api_key).responses.create(
-            model=settings.openai_model,
-            instructions=instructions,
-            input=[{"role": row["role"], "content": row["content"]} for row in rows],
-            max_output_tokens=1200,
-            store=False,
+        reply, _ = await complete(
+            instructions,
+            [{"role": row["role"], "content": row["content"]} for row in rows],
+            max_tokens=700,
+            revisar_aragones=respuesta_en_aragones(language, body.message, ""),
         )
-        reply = (result.output_text or "").strip()
+        if respuesta_en_aragones(language, body.message, reply):
+            reply = corregir_aragones(reply)
+        reply = corregir_invenciones(reply)
         if not reply:
             raise HTTPException(status_code=502, detail="El motor de IA no devolvió una respuesta.")
     except HTTPException:
@@ -177,9 +185,6 @@ async def chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user
 @app.post("/api/agent", response_model=ChatResponse, tags=["agent"])
 async def agent_chat(body: ChatRequest, user: AuthenticatedUser = Depends(current_user)):
     """Alifonso's agent endpoint: conversation plus explicitly scoped personal-data tools."""
-    settings = get_settings()
-    if not settings.openai_api_key:
-        raise HTTPException(status_code=503, detail="El motor de IA aún no está configurado.")
     store = Store()
     if body.conversation_id:
         conversation = await store.get_conversation(user.id, str(body.conversation_id))
