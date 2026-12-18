@@ -7,6 +7,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const $ = (s) => document.querySelector(s);
 const stage = $("#stage"), hint = $("#hint"), subtitle = $("#subtitle");
 const micBtn = $("#mic"), ccBtn = $("#cc"), ratingBox = $("#rating");
+const modeBtn = $("#mode"), keyboardBtn = $("#keyboard");
+const textbar = $("#textbar"), textbox = $("#textbox");
 const layers = [$("#prince-a"), $("#prince-b")];
 let front = 0, currentState = "", idleTimer = null, stateTimer = null;
 
@@ -18,6 +20,22 @@ const STATES = {
   paseando: "/static/alifonso/paseando.webp",
 };
 for (const src of Object.values(STATES)) { const i = new Image(); i.src = src; }
+
+/* ---------- Presencia visual preparada para Live2D ----------
+   Hoy: capas WebP animadas del retrato original (estados/emociones).
+   Mañana: un modelo Live2D ocupará este mismo escenario sin cambiar
+   el resto de la app: basta registrar un renderizador con setState(),
+   setMouth(open01) para sincronía labial y lookAt(x,y). El retrato
+   original sigue siendo la referencia maestra del personaje. */
+const PrinceRenderer = {
+  kind: "webp-layers", // futuro: "live2d"
+  layers: ["fondo", "cuerpo", "capa", "cabeza", "ojos", "boca"],
+  states: ["saludando", "paseando", "alegre", "explicando", "impaciente"],
+  setState(name) { setState(name); },
+  setMouth(_open01) { /* Live2D: parámetro ParamMouthOpenY */ },
+  lookAt(_x, _y) { /* Live2D: ParamEyeBallX/Y, ParamAngleX/Y */ },
+};
+window.AlifonsoPrince = PrinceRenderer;
 
 function setState(name) {
   if (name === currentState || !STATES[name]) return;
@@ -141,16 +159,105 @@ function speak(text, lang) {
   });
 }
 
+/* ---------- Tres modos, sin panel: por voz o tocando la etiqueta ---------- */
+const MODES = {
+  conversation: { es: "Conversación", an: "Conversación" },
+  explorer: { es: "Explorador", an: "Explorador" },
+  learning: { es: "Aprendizaje", an: "Aprendizaje" },
+};
+let currentMode = "conversation";
+function setMode(mode, lang = lastLanguage, announce = true) {
+  if (!MODES[mode]) return;
+  currentMode = mode;
+  modeBtn.textContent = MODES[mode][lang] || MODES[mode].es;
+  if (announce) {
+    const msg = lang === "an"
+      ? `Modo ${MODES[mode].an.toLowerCase()} activau.`
+      : `Modo ${MODES[mode].es.toLowerCase()} activado.`;
+    showSubtitle(msg); speak(msg, lang);
+  }
+}
+modeBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const order = ["conversation", "explorer", "learning"];
+  setMode(order[(order.indexOf(currentMode) + 1) % order.length]);
+});
+
+/* Comandos directos de memoria/diario/modo: se resuelven sin pasar por
+   el modelo, para que consultar/borrar sea exacto. Guardar sigue
+   requiriendo petición expresa («recuerda que…», «apunta en tu diario…»)
+   y lo hace el agente con sus herramientas autorizadas. */
+let pendingConfirm = null;
+const norm = (t) => t.toLocaleLowerCase("es-ES").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+async function say(text, lang) { showSubtitle(text); await speak(text, lang); setState("alegre"); later(3000, toIdle); }
+async function handleCommand(raw) {
+  const t = norm(raw), lang = detectLanguage(raw);
+  if (pendingConfirm) {
+    const action = pendingConfirm; pendingConfirm = null;
+    if (/^(si|sí|vale|ok|claro|adelante|fes-lo|si,)/.test(t.trim())) {
+      try {
+        await api(action.path, { method: "DELETE" });
+        await say(lang === "an" ? "Feito. Ya ye esborrau." : "Hecho. Ya está borrado.", lang);
+      } catch { await say("No he podido borrarlo. Inténtalo otra vez.", lang); }
+    } else {
+      await say(lang === "an" ? "Vale, no esborro cosa." : "Vale, no borro nada.", lang);
+    }
+    return true;
+  }
+  const modeMatch = t.match(/modo (explorador|aprendizaje|conversacion|charrada)/);
+  if (modeMatch) {
+    setMode({ explorador: "explorer", aprendizaje: "learning",
+              conversacion: "conversation", charrada: "conversation" }[modeMatch[1]], lang);
+    return true;
+  }
+  if (/(que recuerdas|qué recuerdas|que sabes de mi|tu memoria|a tuya memoria|que recuerdas de yo)/.test(t)) {
+    try {
+      const mem = await api("/api/memories");
+      const items = mem.filter(m => m.current).map(m => `${m.title}: ${m.current.content}`);
+      await say(items.length
+        ? (lang === "an" ? "Isto ye o que recuerdo: " : "Esto es lo que recuerdo: ") + items.join(". ")
+        : (lang === "an" ? "Encara no tiengo dengún recuerdo tuyo guardau."
+                         : "Todavía no tengo ningún recuerdo tuyo guardado."), lang);
+    } catch { await say("No he podido consultar mi memoria.", lang); }
+    return true;
+  }
+  if (/(lee|leeme|muestra|ensenya|amostra).*(diario|diario del principe)|que pone en tu diario/.test(t)) {
+    try {
+      const entries = await api("/api/journal");
+      const items = entries.filter(e => e.current).map(e => `${e.title}: ${e.current.body}`);
+      await say(items.length
+        ? (lang === "an" ? "En o Diario d'o Prenzipet bi ha: " : "En el Diario del Príncipe hay: ") + items.join(". ")
+        : (lang === "an" ? "O Diario d'o Prenzipet encara ye vuido."
+                         : "El Diario del Príncipe todavía está vacío."), lang);
+    } catch { await say("No he podido consultar el diario.", lang); }
+    return true;
+  }
+  if (/(borra|esborra|elimina).*(tu memoria|tus recuerdos|a tuya memoria|os tuyos recuerdos)/.test(t)) {
+    pendingConfirm = { path: "/api/memories" };
+    await say(lang === "an" ? "¿Seguro que quiers que esborre totz os recuerdos? Di sí u no."
+                            : "¿Seguro que quieres que borre todos tus recuerdos? Di sí o no.", lang);
+    return true;
+  }
+  if (/(borra|esborra|elimina|vacia).*(diario)/.test(t)) {
+    pendingConfirm = { path: "/api/journal" };
+    await say(lang === "an" ? "¿Seguro que quiers vuidar o Diario d'o Prenzipet? Di sí u no."
+                            : "¿Seguro que quieres vaciar el Diario del Príncipe? Di sí o no.", lang);
+    return true;
+  }
+  return false;
+}
+
 async function ask(text) {
   const lang = detectLanguage(text);
   lastLanguage = lang;
+  if (await handleCommand(text)) { hint.textContent = "Toca a Alifonso y habla"; return; }
   setState("explicando");
   hint.textContent = lang === "an" ? "Alifonso piensa…" : "Alifonso piensa…";
   try {
     const result = await api("/api/agent", {
       method: "POST",
       body: JSON.stringify({ message: text, conversation_id: conversationId,
-                             mode: "conversation", language: lang }),
+                             mode: currentMode, language: lang }),
     });
     conversationId = result.conversation_id;
     const replyLang = result.language || lang;
@@ -204,8 +311,22 @@ function listen() {
 }
 
 stage.addEventListener("click", (e) => {
-  if (e.target.closest("#rating") || e.target.closest("#cc")) return;
+  if (e.target.closest("#rating,#cc,#mode,#keyboard,#textbar")) return;
   listen();
+});
+keyboardBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  textbar.classList.toggle("hidden");
+  if (!textbar.classList.contains("hidden")) textbox.focus();
+});
+textbar.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = textbox.value.trim();
+  if (!text) return;
+  textbox.value = "";
+  textbar.classList.add("hidden");
+  subtitlesOn = true; ccBtn.setAttribute("aria-pressed", "true");
+  ask(text); // responde hablando y con el texto visible
 });
 micBtn.addEventListener("click", (e) => { e.stopPropagation(); listen(); });
 ccBtn.addEventListener("click", (e) => {

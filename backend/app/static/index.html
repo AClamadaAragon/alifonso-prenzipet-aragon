@@ -7,7 +7,11 @@
   <meta name="description" content="Alifonso prenzipet D'ARAGÓN, asistente bilingüe por voz.">
   <title>Alifonso prenzipet D'ARAGÓN</title>
   <link rel="manifest" href="/static/manifest.webmanifest">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="preload" as="image" href="/static/alifonso/saludando.webp">
 </head>
@@ -18,6 +22,14 @@
     <div id="rating" aria-label="Valora a Alifonso con escudos de Aragón"></div>
     <p id="subtitle" class="hidden" aria-live="polite"></p>
     <p id="hint">Toca a Alifonso y habla</p>
+    <button id="mode" type="button" aria-label="Modo de Alifonso. Toca para cambiar">Conversación</button>
+    <button id="keyboard" type="button" aria-label="Escribir a Alifonso">⌨</button>
+    <form id="textbar" class="hidden">
+      <input id="textbox" type="text" autocomplete="off" maxlength="4000"
+             placeholder="Escribe a Alifonso… / Escribe a Alifonso en aragonés…"
+             aria-label="Escribe a Alifonso">
+      <button id="sendtext" type="submit" aria-label="Enviar">➤</button>
+    </form>
     <button id="cc" type="button" aria-label="Subtítulos" aria-pressed="false">CC</button>
     <button id="mic" type="button" aria-label="Hablar con Alifonso">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6.5-3.5a6.5 6.5 0 0 1-13 0H4a8 8 0 0 0 7 7.94V22h2v-2.56A8 8 0 0 0 20 11.5h-1.5Z"/></svg>

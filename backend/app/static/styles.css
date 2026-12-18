@@ -43,3 +43,17 @@ body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff8ec}
 #rating svg{width:19px;height:23px;filter:grayscale(1);opacity:.4;transition:filter .15s,opacity .15s}
 #rating button.filled svg{filter:none;opacity:1}
 #rating span{font-size:12px;color:#ffe9c4;margin-left:5px;min-width:30px}
+
+/* Controles discretos: sin panel permanente (Jose, 2026-12-18) */
+#mode{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;padding:6px 12px;
+  border-radius:999px;border:1.5px solid #ffe9c488;background:#2a1a124d;color:#ffe9c4;
+  font-size:13px;cursor:pointer}
+#keyboard{position:absolute;left:74px;bottom:calc(26px + env(safe-area-inset-bottom));
+  width:46px;height:36px;border-radius:9px;border:1.5px solid #ffe9c488;
+  background:#2a1a1266;color:#ffe9c4;font-size:17px;cursor:pointer}
+#textbar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:min(94vw,640px);display:flex;gap:8px;z-index:5}
+#textbox{flex:1;padding:13px 16px;border-radius:999px;border:2px solid #f2c230;
+  background:#1c110bee;color:#fff3da;font-size:16px;outline:none}
+#sendtext{width:50px;border-radius:50%;border:2px solid #f2c230;background:#7c1d1d;
+  color:#ffe9c4;font-size:18px;cursor:pointer}
