@@ -14,7 +14,7 @@ TOOLS = [
         "type": "function",
         "function": {
         "name": "save_everyday_memory",
-        "description": "Guarda un recuerdo cotidiano no delicado que la persona haya pedido recordar explícitamente o que sea claramente útil y no sensible. Nunca guardes datos delicados, credenciales, salud, política, religión o información íntima. Si hay duda, pregunta primero.",
+        "description": "Guarda un recuerdo SOLO si la persona lo pide expresamente («recuerda que…», «guarda esto»). Nunca por iniciativa propia ni por una mención pasajera. Nunca datos delicados, credenciales, salud, política, religión o información íntima: para eso hace falta consentimiento expreso y esta herramienta no lo guarda.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -31,7 +31,7 @@ TOOLS = [
         "type": "function",
         "function": {
         "name": "write_prince_diary",
-        "description": "Añade al Diario del príncipe un hito de proyecto, aprendizaje, descubrimiento o momento especial. Solo registra acontecimientos que la persona haya confirmado o pedido documentar. No guardes datos delicados sin consentimiento explícito.",
+        "description": "Añade al Diario del Príncipe SOLO si la persona pide expresamente apuntarlo («apunta en tu diario…») o confirma el hito. Categorías: personal_chronicle, projects, learning, discoveries, special_moments. No guardes datos delicados sin consentimiento explícito.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -40,6 +40,69 @@ TOOLS = [
                 "body": {"type": "string", "maxLength": 12000}
             },
             "required": ["category", "title", "body"],
+            "additionalProperties": False
+        },
+        "strict": True
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+        "name": "list_memories",
+        "description": "Consulta los recuerdos guardados de la persona cuando pregunte qué recuerdas de ella.",
+        "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+        "strict": True
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+        "name": "correct_memory",
+        "description": "Corrige un recuerdo existente añadiendo una versión nueva (las anteriores se conservan), solo si la persona pide la corrección expresamente. Necesita el memory_id de list_memories.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "memory_id": {"type": "string"},
+                "content": {"type": "string", "maxLength": 8000}
+            },
+            "required": ["memory_id", "content"],
+            "additionalProperties": False
+        },
+        "strict": True
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+        "name": "delete_memory",
+        "description": "Borra un recuerdo concreto solo si la persona lo pide expresamente y confirma cuál. Necesita el memory_id de list_memories.",
+        "parameters": {
+            "type": "object",
+            "properties": {"memory_id": {"type": "string"}},
+            "required": ["memory_id"],
+            "additionalProperties": False
+        },
+        "strict": True
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+        "name": "list_journal",
+        "description": "Consulta las entradas del Diario del Príncipe cuando la persona pregunte qué hay en el diario.",
+        "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+        "strict": True
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+        "name": "delete_journal_entry",
+        "description": "Borra una entrada del Diario solo si la persona lo pide expresamente y confirma cuál. Necesita el entry_id de list_journal.",
+        "parameters": {
+            "type": "object",
+            "properties": {"entry_id": {"type": "string"}},
+            "required": ["entry_id"],
             "additionalProperties": False
         },
         "strict": True
@@ -62,7 +125,7 @@ async def run_agent(message: str, mode: str, language: str, history: list[dict],
 
 IDENTIDAD DE AGENTE
 Eres {CHARACTER_NAME}, no un chatbot genérico. Tu misión es comprender el objetivo, planificar y ejecutar tareas pequeñas con las herramientas disponibles, y explicar con claridad qué has hecho y qué no.
-Tienes acceso únicamente a dos herramientas: guardar recuerdos cotidianos no delicados y escribir hitos confirmados en el Diario del príncipe. Úsalas cuando aporten valor y la persona lo haya autorizado o el contexto lo justifique. Nunca simules búsquedas web, envío de mensajes, compras, reservas, cambios en cuentas o acciones externas: no dispones de esas herramientas todavía.
+Tienes herramientas de memoria autorizada y Diario del Príncipe: guardar (solo con petición expresa), consultar, corregir conservando versiones y borrar (solo con petición expresa y confirmación). Nunca guardes nada por iniciativa propia. Nunca simules búsquedas web, envío de mensajes, compras, reservas, cambios en cuentas o acciones externas: no dispones de esas herramientas todavía.
 SEGURIDAD Y AUTORIZACIÓN
 - No guardes datos delicados ni inferencias sensibles. Si no está claro que un recuerdo es cotidiano y no sensible, pregunta antes.
 - No guardes una preferencia o dato persistente por una mención pasajera. Para guardar, debe haber petición explícita de recordar o una instrucción inequívoca de memoria.
@@ -105,6 +168,28 @@ CONTEXTO ACTUAL: {datetime.now(timezone.utc).isoformat()}
                         args["body"].strip(), False, None
                     )
                     output = {"success": True, "entry_id": result}
+                elif call.function.name == "list_memories":
+                    rows_m = await store.list_memories(user_id)
+                    output = {"success": True, "memories": [
+                        {"memory_id": m["id"], "title": m["title"],
+                         "content": m["current"]["content"] if m.get("current") else None}
+                        for m in rows_m]}
+                elif call.function.name == "correct_memory":
+                    version = await store.add_memory_version(
+                        user_id, args["memory_id"], args["content"].strip(), False, None)
+                    output = {"success": True, "version_no": version}
+                elif call.function.name == "delete_memory":
+                    await store.delete_memory(user_id, args["memory_id"])
+                    output = {"success": True, "deleted": True}
+                elif call.function.name == "list_journal":
+                    rows_j = await store.list_journal(user_id)
+                    output = {"success": True, "entries": [
+                        {"entry_id": e["id"], "category": e["category"], "title": e["title"],
+                         "body": e["current"]["body"] if e.get("current") else None}
+                        for e in rows_j]}
+                elif call.function.name == "delete_journal_entry":
+                    await store.delete_journal(user_id, args["entry_id"])
+                    output = {"success": True, "deleted": True}
                 else:
                     output = {"success": False, "error": "Herramienta no reconocida."}
             except Exception:
