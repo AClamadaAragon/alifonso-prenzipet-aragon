@@ -13,7 +13,7 @@ body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff8ec}
 #stage::after{content:"";position:absolute;left:50%;bottom:6.5%;width:min(72vw,430px);height:44px;
   transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(ellipse,#00000055,#0000 70%)}
-.prince{position:absolute;left:50%;bottom:7%;height:min(86dvh,940px);max-width:96vw;
+.prince{position:absolute;left:50%;bottom:5%;height:min(90dvh,183vw,1100px);width:auto;max-width:97vw;
   transform:translateX(-50%) scale(.996);object-fit:contain;opacity:0;
   transition:opacity .16s ease-out,transform .32s ease-out;
   filter:drop-shadow(0 10px 18px #3a211355);user-select:none;-webkit-user-drag:none;
@@ -50,11 +50,21 @@ body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff8ec}
 #mode{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;padding:6px 12px;
   border-radius:999px;border:1.5px solid #ffe9c488;background:#2a1a124d;color:#ffe9c4;
   font-size:13px;cursor:pointer}
-#keyboard{position:absolute;left:74px;bottom:calc(26px + env(safe-area-inset-bottom));
-  width:46px;height:36px;border-radius:9px;border:1.5px solid #ffe9c488;
-  background:#2a1a1266;color:#ffe9c4;font-size:17px;cursor:pointer}
-#textbar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);width:min(94vw,640px);display:flex;gap:8px;z-index:5}
+/* Botón de teclado aragonés: dorado sobre gules, grande y fácil de tocar */
+#keyboard{position:absolute;left:70px;bottom:calc(18px + env(safe-area-inset-bottom));
+  min-width:118px;height:56px;padding:0 18px;border-radius:999px;
+  border:2.5px solid #f2c230;color:#ffe9c4;font-size:17px;font-weight:700;
+  letter-spacing:.02em;cursor:pointer;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#a5121f,#7c1d1d 55%,#5d1218);
+  box-shadow:0 6px 18px #0007,inset 0 1px 0 #ffe9c466}
+#keyboard span{font-size:22px;line-height:1}
+#keyboard:active{transform:scale(.96)}
+#keyboard.open{background:linear-gradient(180deg,#f7d774,#f2c230);color:#5d1218}
+#stage.writing .prince{height:min(58dvh,118vw);bottom:24%}
+#stage.writing #subtitle{bottom:calc(150px + env(safe-area-inset-bottom))}
+#stage.writing #hint{display:none}
+#textbar{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;
+  transform:translateX(-50%);width:min(94vw,640px);display:flex;gap:8px}
 #textbox{flex:1;padding:13px 16px;border-radius:999px;border:2px solid #f2c230;
   background:#1c110bee;color:#fff3da;font-size:16px;outline:none}
 #sendtext{width:50px;border-radius:50%;border:2px solid #f2c230;background:#7c1d1d;

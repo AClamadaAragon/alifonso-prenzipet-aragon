@@ -1,5 +1,5 @@
-const CACHE = "alifonso-v10";
-const SHELL = ["/", "/static/styles.css", "/static/app.js", "/static/manifest.webmanifest", "/static/icon-192.png", "/static/icon-512.png", "/static/alifonso/saludando.webp", "/static/alifonso/alegre.webp", "/static/alifonso/explicando.webp", "/static/alifonso/impaciente.webp", "/static/alifonso/paseando.webp"];
+const CACHE = "alifonso-v11";
+const SHELL = ["/", "/static/styles.css", "/static/app.js", "/static/manifest.webmanifest", "/static/icon-192.png", "/static/icon-512.png", "/static/alifonso/saludando.webm", "/static/alifonso/saludando.png", "/static/alifonso/alegre.webm", "/static/alifonso/alegre.png", "/static/alifonso/explicando.webm", "/static/alifonso/explicando.png", "/static/alifonso/impaciente.webm", "/static/alifonso/impaciente.png", "/static/alifonso/paseando.webm", "/static/alifonso/paseando.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();

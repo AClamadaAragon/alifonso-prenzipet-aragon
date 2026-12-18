@@ -13,17 +13,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/static/styles.css">
-  <link rel="preload" as="image" href="/static/alifonso/saludando.webp">
+  <link rel="preload" as="video" href="/static/alifonso/saludando.webm">
+  <link rel="preload" as="image" href="/static/alifonso/saludando.png">
 </head>
 <body>
   <main id="stage" aria-label="Alifonso prenzipet d'Aragón">
-    <img id="prince-a" class="prince visible" src="/static/alifonso/saludando.webp" alt="Alifonso, prenzipet d'Aragón">
-    <img id="prince-b" class="prince" alt="" aria-hidden="true">
+    <video id="prince-a" class="prince visible" src="/static/alifonso/saludando.webm" poster="/static/alifonso/saludando.png" autoplay muted loop playsinline preload="auto" aria-label="Alifonso, prenzipet d'Aragón"></video>
+    <video id="prince-b" class="prince" muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div id="rating" aria-label="Valora a Alifonso con escudos de Aragón"></div>
     <p id="subtitle" class="hidden" aria-live="polite"></p>
     <p id="hint">Toca a Alifonso y habla</p>
     <button id="mode" type="button" aria-label="Modo de Alifonso. Toca para cambiar">Conversación</button>
-    <button id="keyboard" type="button" aria-label="Escribir a Alifonso">⌨</button>
+    <button id="keyboard" type="button" aria-label="Escribir a Alifonso" aria-expanded="false"><span aria-hidden="true">⌨</span> Escribir</button>
     <form id="textbar" class="hidden">
       <input id="textbox" type="text" autocomplete="off" maxlength="4000"
              placeholder="Escribe a Alifonso… / Escribe a Alifonso en aragonés…"

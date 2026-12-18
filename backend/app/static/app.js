@@ -12,14 +12,17 @@ const textbar = $("#textbar"), textbox = $("#textbox");
 const layers = [$("#prince-a"), $("#prince-b")];
 let front = 0, currentState = "", idleTimer = null, stateTimer = null;
 
+/* Vídeo VP9 con transparencia a resolución nativa (608x1160, 24 fps):
+   el WebP 504x720 se veía borroso estirado a pantalla completa. */
 const STATES = {
-  saludando: "/static/alifonso/saludando.webp",
-  alegre: "/static/alifonso/alegre.webp",
-  explicando: "/static/alifonso/explicando.webp",
-  impaciente: "/static/alifonso/impaciente.webp",
-  paseando: "/static/alifonso/paseando.webp",
+  saludando: "/static/alifonso/saludando.webm",
+  alegre: "/static/alifonso/alegre.webm",
+  explicando: "/static/alifonso/explicando.webm",
+  impaciente: "/static/alifonso/impaciente.webm",
+  paseando: "/static/alifonso/paseando.webm",
 };
-for (const src of Object.values(STATES)) { const i = new Image(); i.src = src; }
+const POSTERS = Object.fromEntries(Object.entries(STATES).map(
+  ([k, v]) => [k, v.replace(".webm", ".png")]));
 
 /* ---------- Presencia visual preparada para Live2D ----------
    Hoy: capas WebP animadas del retrato original (estados/emociones).
@@ -28,7 +31,7 @@ for (const src of Object.values(STATES)) { const i = new Image(); i.src = src; }
    setMouth(open01) para sincronía labial y lookAt(x,y). El retrato
    original sigue siendo la referencia maestra del personaje. */
 const PrinceRenderer = {
-  kind: "webp-layers", // futuro: "live2d"
+  kind: "video-alpha", // futuro: "live2d"
   layers: ["fondo", "cuerpo", "capa", "cabeza", "ojos", "boca"],
   states: ["saludando", "paseando", "alegre", "explicando", "impaciente"],
   setState(name) { setState(name); },
@@ -41,14 +44,18 @@ function setState(name) {
   if (name === currentState || !STATES[name]) return;
   currentState = name;
   const back = layers[1 - front];
-  back.src = STATES[name];
+  const old = layers[front];
+  back.poster = POSTERS[name];
+  if (!back.src.endsWith(STATES[name])) { back.src = STATES[name]; back.load(); }
   const show = () => {
+    back.play().catch(() => {});
     back.classList.add("visible");
-    layers[front].classList.remove("visible");
+    old.classList.remove("visible");
     front = 1 - front;
+    setTimeout(() => { if (!old.classList.contains("visible")) old.pause(); }, 400);
   };
-  if (back.complete && back.naturalWidth) show();
-  else back.onload = show;
+  if (back.readyState >= 2) show();
+  else back.addEventListener("canplay", show, { once: true });
 }
 function later(ms, fn) { clearTimeout(stateTimer); stateTimer = setTimeout(fn, ms); }
 function armIdle() {
@@ -119,13 +126,18 @@ function showSubtitle(text) {
 }
 function pickVoice(lang) {
   const voices = window.speechSynthesis?.getVoices() || [];
-  if (lang === "an") {
-    return voices.find(v => /^an(-|_)/i.test(v.lang))
-        || voices.find(v => /^es(-|_)ES/i.test(v.lang))
-        || voices.find(v => /^es(-|_)/i.test(v.lang)) || null;
-  }
-  return voices.find(v => /^es(-|_)ES/i.test(v.lang))
-      || voices.find(v => /^es(-|_)/i.test(v.lang)) || null;
+  const score = (v) => {
+    let s = 0;
+    if (/^an(-|_)/i.test(v.lang) && lang === "an") s += 50;
+    if (/^es(-|_)ES/i.test(v.lang)) s += 30;
+    else if (/^es(-|_)/i.test(v.lang)) s += 10;
+    if (/natural|neural|online/i.test(v.name)) s += 25;
+    if (/google/i.test(v.name)) s += 12;
+    if (/álvaro|alvaro|pablo|jorge|diego|enrique|male|hombre/i.test(v.name)) s += 8;
+    if (v.localService === false) s += 6;
+    return s;
+  };
+  return voices.filter(v => score(v) > 0).sort((a, b) => score(b) - score(a))[0] || null;
 }
 function forSpeech(text, lang) {
   let t = text.replace(/[*_#>`]/g, "").replace(/https?:\/\/\S+/g, "").trim();
@@ -135,28 +147,69 @@ function forSpeech(text, lang) {
   }
   return t;
 }
-function speak(text, lang) {
+let currentAudio = null, speakToken = 0;
+async function fetchVoice(chunk, lang) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const r = await fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json",
+               "Authorization": `Bearer ${session.access_token}` },
+    body: JSON.stringify({ text: chunk, language: lang === "an" ? "an" : "es" }),
+  });
+  if (!r.ok) throw new Error("tts");
+  return URL.createObjectURL(await r.blob());
+}
+function speakDevice(chunks, lang, token) {
   return new Promise((resolve) => {
-    if (!("speechSynthesis" in window) || !text) { resolve(); return; }
+    if (!("speechSynthesis" in window)) { resolve(); return; }
     window.speechSynthesis.cancel();
-    // Frases cortas con pausas para respirar, voz joven y alegre.
-    const chunks = forSpeech(text, lang).match(/[^.!?…]+[.!?…]*/g) || [text];
-    speaking = true;
-    setState("explicando");
     let i = 0;
     const next = () => {
-      if (i >= chunks.length) { speaking = false; resolve(); return; }
+      if (token !== speakToken || i >= chunks.length) { resolve(); return; }
       const u = new SpeechSynthesisUtterance(chunks[i++].trim());
       const voice = pickVoice(lang);
-      if (voice) { u.voice = voice; u.lang = voice.lang; }
-      else u.lang = "es-ES";
-      u.rate = 0.96; u.pitch = 1.18; // joven, alegre, sin prisa
-      u.onend = () => setTimeout(next, 260); // pausa para respirar
-      u.onerror = () => { speaking = false; resolve(); };
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "es-ES";
+      u.rate = 0.98; u.pitch = 1.06; // joven sin efecto robot/ardilla
+      u.onend = () => setTimeout(next, 300);
+      u.onerror = () => resolve();
       window.speechSynthesis.speak(u);
     };
     next();
   });
+}
+async function speak(text, lang) {
+  const token = ++speakToken;
+  stopSpeakingAudio();
+  const chunks = (forSpeech(text, lang).match(/[^.!?…]+[.!?…]*/g) || [text])
+    .map(c => c.trim()).filter(Boolean);
+  if (!chunks.length) return;
+  speaking = true;
+  setState("explicando");
+  try {
+    // Voz neural con alma; se precarga la frase siguiente mientras suena.
+    let pending = fetchVoice(chunks[0], lang);
+    for (let i = 0; i < chunks.length; i++) {
+      const url = await pending;
+      if (token !== speakToken) { URL.revokeObjectURL(url); return; }
+      pending = i + 1 < chunks.length ? fetchVoice(chunks[i + 1], lang) : null;
+      await new Promise((resolve) => {
+        currentAudio = new Audio(url);
+        currentAudio.onended = resolve;
+        currentAudio.onerror = resolve;
+        currentAudio.play().catch(resolve);
+      });
+      URL.revokeObjectURL(url);
+      if (i + 1 < chunks.length) await new Promise(r => setTimeout(r, 280)); // respiración
+    }
+  } catch {
+    await speakDevice(chunks, lang, token); // respaldo: mejor voz del móvil
+  } finally {
+    if (token === speakToken) { speaking = false; currentAudio = null; }
+  }
+}
+function stopSpeakingAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  window.speechSynthesis?.cancel();
 }
 
 /* ---------- Tres modos, sin panel: por voz o tocando la etiqueta ---------- */
@@ -278,7 +331,7 @@ async function ask(text) {
 }
 
 function listen() {
-  if (speaking) { window.speechSynthesis?.cancel(); speaking = false; toIdle(); return; }
+  if (speaking) { speakToken++; stopSpeakingAudio(); speaking = false; toIdle(); return; }
   if (!Recognition) {
     hint.textContent = "Este navegador no escucha voz; prueba con Chrome";
     hint.classList.remove("faded");
@@ -314,17 +367,23 @@ stage.addEventListener("click", (e) => {
   if (e.target.closest("#rating,#cc,#mode,#keyboard,#textbar")) return;
   listen();
 });
+function setWriting(on) {
+  textbar.classList.toggle("hidden", !on);
+  stage.classList.toggle("writing", on); // príncipe se recoge, no lo tapa el teclado
+  keyboardBtn.setAttribute("aria-expanded", String(on));
+  keyboardBtn.classList.toggle("open", on);
+  if (on) setTimeout(() => textbox.focus(), 60);
+}
 keyboardBtn.addEventListener("click", (e) => {
   e.stopPropagation();
-  textbar.classList.toggle("hidden");
-  if (!textbar.classList.contains("hidden")) textbox.focus();
+  setWriting(textbar.classList.contains("hidden"));
 });
 textbar.addEventListener("submit", (e) => {
   e.preventDefault();
   const text = textbox.value.trim();
   if (!text) return;
   textbox.value = "";
-  textbar.classList.add("hidden");
+  setWriting(false);
   subtitlesOn = true; ccBtn.setAttribute("aria-pressed", "true");
   ask(text); // responde hablando y con el texto visible
 });
