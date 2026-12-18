@@ -205,7 +205,7 @@ async function start() {
         if (sessionNow) loadPreferences();
       }
     });
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     authForm.querySelectorAll("button, input").forEach(control => { control.disabled = false; });
   } catch (error) { status(authStatus, error.message || "No se pudo iniciar la aplicación."); }
 }
