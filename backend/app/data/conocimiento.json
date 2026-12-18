@@ -1,0 +1,690 @@
+{
+ "descripcion": "Base de conocimiento verificada de Alifonso prenzipet D'ARAGÓN. Fuentes: Biblioteca istorica de «TÚ Aragonés» (material de Jose) y hechos históricos documentados curados. Cada entrada distingue historia documentada, hipótesis/debate y leyenda.",
+ "entradas": [
+  {
+   "id": "biblioteca-d-o-lat-n-a-l-aragon-s",
+   "category": "Istoria",
+   "title": "D'o latín a l'aragonés",
+   "period": "Antis d'o sieglo XI",
+   "body": "L'aragonés ye una luenga romanica: viene d'o latín parlau en o Pirineu y en as tierras amán. No naixió en un día ni en un puesto solo; se fue formando a poquet a poquet, en contauto con atras fablas d'o norte peninsular.\n\n## Cómo se forma una luenga asinas\nO latín que se fablaba cada día no yera igual que o latín escrito d'os libros. Con os sieglos, a pronunciación, as parolas y a gramatica d'a chen d'os vals pirenencos fuoron cambiando dica fer una fabla propia, distinta d'as vecinas pero emparentada con ellas. Por ixo l'aragonés comparte rasgos con o catalán, l'occitán y o castellano, sin estar un dialecto de garra d'ellas.\n\n## Qué no sabemos con seguridat\nO peso exacto d'as luengas anteriors a o latín, os sustratos prerromanos, se debate encara. Bi ha parolas y nombres de puesto que pareixen viellos, pero atribuir cada rasgo a un sustrato concreto ye difícil. A idea cheneral ye firme; os detalles, no siempre.",
+   "certainty": "Seguro en o esencial; debatido en os detalles.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-as-glosas-emilianenses",
+   "category": "Istoria",
+   "title": "As Glosas Emilianenses",
+   "period": "Finals d'o sieglo X u inizios d'o XI",
+   "body": "Son anotazions en romanz y en basco escritas en os margens y entre linias d'un codice latino de San Millán de Chuso. Serviban ta aduyar a entender o testo latino, y por ixo son un testimonio muit viello d'una fabla romanica ya distinta d'o latín.\n\n## Por qué se discuten\nA luenga en romanz d'as glosas se gosa describir como de La Rioja u navarro-aragonesa. En ixa epoca as fablas d'o norte yeran mas amán entre ellas que uei, y os rasgos d'as glosas no permiten meter-las sin matiz en una sola luenga actual.\n\n## Cautela\nNo cal dizir simplament que son «o primer testo en aragonés». Lo correcto ye dizir que son un testimonio antigo y debatido, importán ta tota a istoria d'as luengas romanicas peninsulars.",
+   "certainty": "Debatido: a calendata ye aproximada y a clasificazión, discutida.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-naixencia-d-o-reino-d-arag-n",
+   "category": "Istoria",
+   "title": "Naixencia d'o Reino d'Aragón",
+   "period": "1035",
+   "body": "En 1035 Remiro I fue o primer rei d'Aragón. O reino s'estendió dende os vals pirenencos enta o sud, y con ixo a fabla d'ixas tierras ganó un marco politico propio.\n\n## Luenga y reino no son o mesmo\nA luenga no naixió en 1035: ya se fablaba antis. Lo que cambia con o reino ye que bi ha una corte, unas instituzions y una repoblazión que levan chen y formas de fablar enta tierras nuevas. Asinas, o romanz aragonés fue ganando espazio chunto con a espansión d'o reino.\n\n## Cautela\nA luenga d'a chen de cada puesto no se puede reconstruir con total seguridat. Sabemos a fita politica; o mapa luengüistico exacto d'o sieglo XI no se conoixe puesto a puesto.",
+   "certainty": "Seguro: 1035 como fita politica; o mapa luengüistico exacto no se conoixe.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-espansi-n-medieval",
+   "category": "Istoria",
+   "title": "Espansión medieval",
+   "period": "Sieglo XII-XIII",
+   "body": "Con a conquiesta y a repoblazión d'o val d'Ebro y tierras d'o sud, formas aragonesas s'estendioron por gran parti d'o Aragón actual y por zonas vecinas. Repoblar significaba levar familias, fueros y costumbres a tierras nuevas, y con ellas viacheba tamién a fabla.\n\n## Un Aragón de muitas luengas\nA francha oriental yera en gran parti de fabla catalana. En o reino conviviban tamién latín, catalán, occitán, arabe y hebreu y, dimpués, castellano, seguntes puesto y uso. No bi habió nunca una sola luenga ta toz y ta tot.\n\n## Cómo leyer o mapa\nAs mugas luengüisticas yeran difusas: entre una zona y atra bi heba puestos de transizión y chen que fablaba mas d'una luenga. O mapa d'ista ficha marca una zona aproximada, no una linia exacta.",
+   "certainty": "Seguro en o cuadro cheneral; as mugas locals yeran difusas.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-luenga-d-instituzions",
+   "category": "Istoria",
+   "title": "Luenga d'instituzions",
+   "period": "Sieglo XII-XV",
+   "body": "Entre os sieglos XII y XV l'aragonés tuvo un paper importán en Cortes, dreito y documentos de gubierno, chunto con o latín y o catalán. Ixo significa que no yera nomás fabla de casa: serviba ta leis, pleitos y decisions d'o reino.\n\n## Por qué importa\nCuan una luenga s'escribe en documentos oficials, deixa un archivo enorme de testos. Grazias a ixo uei podemos estudiar cómo yera l'aragonés clasico: as suyas parolas, a suya gramatica y as suyas grafías.\n\n## Cautela\nNo yera a sola luenga d'Aragón. A realidat yera de muitas luengas y cambiaba seguntes a ziudat, a comarca y o tipo de testo: no s'escribiba igual un fuero que una carta de mercaders.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-retroceso-y-castellanizazi-n",
+   "category": "Istoria",
+   "title": "Retroceso y castellanizazión",
+   "period": "Sieglo XV-XVI",
+   "body": "Dende o sieglo XV o castellano fue ocupando a escritura culta, a corte y a administrazión. Os documentos muestran a sustituzión de formas aragonesas por castellanas, mas aprisa en os ambitos altos que en a fabla popular.\n\n## Cómo se veye en os documentos\nPrimero cambian bellas parolas y grafías; dimpués, frases enteras ya son en castellano con rasgos aragoneses; a la fin, l'aragonés desapareixe de l'escrito oficial. Ixe proceso se puede seguir documento a documento.\n\n## Resultau\nL'aragonés quedó cada vegada mas concentrau en o norte, en l'Alto Aragón. O ritmo no fue igual en toz os puestos ni en toz os grupos sozials: a ziudat y a corte cambiaron antis que os lugars de montanya.",
+   "certainty": "Seguro en o proceso; o ritmo varió por puesto y grupo sozial.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-sieglos-de-pervivencia-oral",
+   "category": "Istoria",
+   "title": "Sieglos de pervivencia oral",
+   "period": "Sieglo XVI-XIX",
+   "body": "Que l'aragonés perdese espazio escrito no significa que desapareixese. Se mantenió vivo de forma oral, sobre tot en l'Alto Aragón, con variedaz locals de cada val.\n\n## Por qué bi ha pocos testos\nSi una luenga no s'usa en a escuela ni en a administrazión, cuasi no deixa papel. Por ixo d'istos sieglos bi ha pocos testimonios escritos, y a sobén son rasgos aragoneses amagaus en testos en castellano.\n\n## Qué significa pervivencia\nA luenga se transmitiba en casa, en o treballo y en a vida d'o lugar. Ixa transmisión oral ye a razón de que uei encara se fable, pero tamién esplica por qué cada val conserva formas propias.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-estudio-zientifico",
+   "category": "Istoria",
+   "title": "Estudio zientifico",
+   "period": "Finals d'o sieglo XIX",
+   "body": "Joaquín Costa estudió os dialectos de transizión en 1878-1879 y aduyó a dar a conoixer a realidat luengüistica aragonesa difuera d'Aragón. Jean-Joseph Saroïhandy fizo treballo de campo en l'Alto Aragón dende 1896.\n\n## Qué ye o treballo de campo\nYe ir puesto a puesto, escuitar a chen, apuntar parolas y formas y comparar-las. Antis, cuasi dengún heba feito ixa labor de forma sistematica con l'aragonés.\n\n## Por qué importa\nIxe momento se gosa veyer como l'inizio d'o estudio zientifico moderno. Sin ixos primers treballos, muitas formas locals s'habrían perdiu sin deixar rastre escrito.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-recuperazi-n-contemporania",
+   "category": "Istoria",
+   "title": "Recuperazión contemporania",
+   "period": "Sieglo XX-XXI",
+   "body": "En 1976 se creyó o Consello d'a Fabla Aragonesa. En 1987 s'apreboron en Uesca unas normas graficas comuns. A Lei 3/2013 regula uso, protezión y promozión d'as luengas y modalidaz propias d'Aragón. En 2023 a Academia Aragonesa d'a Luenga aprebo a norma ortografica oficial vichent.\n\n## Qué cambia cada fita\nO Consello dio un impulso organizau a la recuperazión. As normas de 1987 permitioron escribir con criterios comuns. A lei de 2013 dio un marco legal. A norma de 2023 ye a referenzia ortografica oficial d'uei.\n\n## Cautela\nUna norma escrita no recupera por si sola una luenga: cal chen que la fable y la transmita. As fitas legals y graficas son aduyas, no a recuperazión completa.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-situazi-n-actual",
+   "category": "Istoria",
+   "title": "Situazión actual",
+   "period": "Uei",
+   "body": "L'aragonés se fabla sobre tot en l'Alto Aragón y ye una luenga menazada: a transmisión entre chenerazions ye feble en muitos puestos. Cuan os fillos deixan de aprender-la en casa, a luenga pierde futuro encara que bi haiga libros y normas.\n\n## Por qué no bi ha una zifra unica de fabladors\nAs zifras exactas dependen d'o metodo y d'a definizión de fablador: no ye o mesmo contar qui la fabla cada día que qui la entiende u la ha aprendiu de gran. Por ixo ista biblioteca no da una zifra unica como si fuese zierta.\n\n## Qué ye seguro\nYe seguro que o ambito prenzipal ye o norte y que a situazión ye delicada. Ixo ye o que cal entender antis de discutir numeros concrets.",
+   "certainty": "Seguro: ye menazau. Debatido: o numero exacto de fabladors.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-cuatro-bloques-altoaragoneses",
+   "category": "Variedaz",
+   "title": "Cuatro bloques altoaragoneses",
+   "period": "Uei",
+   "body": "Ta estudiar l'Alto Aragón se gosan distinguir bloques occidental, central, oriental y meridional u somontanés. Cada bloque agrupa vals con rasgos pareixius de pronunciación, gramatica y vocabulario.\n\n## Ta qué sirve agrupar\nAgrupar aduya a ordenar a diversidat: en cuenta de memorizar cada lugar por separau, se pueden comparar conchuntos de rasgos y veyer qué comparten y en qué se diferenzian.\n\n## Cautela\nYe una aduya ta estudiar, no una muga dura. Entre vals bi ha transizions y cada puesto puede tener formas propias que no coinciden de tot con o suyo bloque.",
+   "certainty": "Seguro como clasificazión cheneral; as mugas son difusas.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-occidental",
+   "category": "Variedaz",
+   "title": "Occidental",
+   "period": "Ansó y Chaca",
+   "body": "L'ansotano y o cheso son referenzias d'o bloque occidental, en a parti mas a l'ueste de l'Alto Aragón. Son variedaz muit conoixidas y con una identidat local fuerte.\n\n## Cómo estudiar-las\nCal estudiar cada val por separau antis de copiar una forma local en un testo cheneral. Una parola u una forma verbal puede estar correcta en Ansó y no estar a forma cheneral ta tot l'aragonés.\n\n## Por qué importa\nAs variedaz occidentals muestran que l'aragonés vivo no ye una sola forma: ye un conchunto de fablas locals con istoria propia, y cada una mereixe estar escuitada y estudiada en o suyo puesto.",
+   "certainty": "Seguro en a situazión cheneral.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-central",
+   "category": "Variedaz",
+   "title": "Central",
+   "period": "Tena, Biescas y Sobrarbe",
+   "body": "O tensino u panticuto y atras fablas centrals muestran rasgos propios d'os vals d'o centro de l'Alto Aragón. Bielsa, en Sobrarbe, tiene carauteristicas particulars muit siñaladas.\n\n## Qué cal tener en cuenta\nOs rasgos de Bielsa no cal mezclar-los sin motivo con os d'atros vals. Cada variedat tiene a suya combinación de formas, y mezclar-las creya una fabla que no se fabla en garra puesto.\n\n## Por qué importa\nO bloque central aduya a entender a transizión entre l'ueste y l'este: comparte rasgos con os dos costaus y en conserva de propios.",
+   "certainty": "Seguro en o cuadro cheneral.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-oriental",
+   "category": "Variedaz",
+   "title": "Oriental",
+   "period": "Chistau y Ribagorza",
+   "body": "O chistabín, o ribagorzano y o benasqués u patués forman parti d'o bloque oriental, en a parti mas a l'este de l'Alto Aragón, amán d'a muga con o catalán.\n\n## Un rasgo siñalau\nO benasqués tiene rasgos propios, como a segunda persona d'o plural en -ts en a norma actual, en cuenta d'a terminación cheneral en -z. Ye un exemplo de cómo una variedat puede conservar una forma distinta.\n\n## Cautela\nA cercanía con o catalán fa que bi haiga rasgos compartius. Ixo no significa que istas fablas sigan catalán: son variedaz aragonesas con a suya istoria.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-meridional-u-somontan-s",
+   "category": "Variedaz",
+   "title": "Meridional u somontanés",
+   "period": "Semontano",
+   "body": "As fablas d'o Semontano son a parti meridional, a d'o sud, d'o dominio altoaragonés. Son as mas amán d'as tierras an l'aragonés se perdió antis.\n\n## Por qué son de transizión\nA suya situazión de contauto con o castellano aduya a entender por qué bi ha formas de transizión: rasgos aragoneses que se mantienen chunto con atros ya castellanizaus.\n\n## Por qué importa\nEstudiar o Semontano aduya a veyer cómo avanza un retroceso luengüistico: primero se pierden bellas formas, dimpués atras, dica que a fabla local cambia de tot.",
+   "certainty": "Seguro en o cuadro cheneral.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-fuero-de-chaca",
+   "category": "Libros y documentos",
+   "title": "Fuero de Chaca",
+   "period": "Sieglo XI",
+   "body": "O Fuero de Chaca, dau por Sancho Remíriz, se data tradizionalment en 1063 y en estudios modernos amán de 1076-1077. Un fuero yera un conchunto de dreitos y normas ta una ziudat y a suya chen.\n\n## Qué se conserva\nO orichinal latino se perdió. As redazions posteriors en romanz son mas amplas que o testo primero y no totas son en aragonés: muitas son en occitán, luenga muit present en Chaca en ixa epoca.\n\n## Por qué importa\nFue a base ta os Fueros d'Aragón de 1247 y ye una pieza clau d'a istoria d'o dreito aragonés. A calendata exacta sigue debatida; a suya importanzia, no.",
+   "certainty": "Debatido: a calendata exacta. Seguro: a suya importanzia foral.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-fueros-d-arag-n",
+   "category": "Libros y documentos",
+   "title": "Fueros d'Aragón",
+   "period": "1247",
+   "body": "En 1247, en as Cortes de Uesca, Chaime I promovió una compilazión cheneral d'os fueros. O treballo s'encomendó a Vidal de Canellas, bispe de Uesca.\n\n## Qué significa compilar\nCompilar ye replegar normas dispersas, ordenar-las y dar-les una forma comun ta tot o reino. Antis cada puesto podeba tener costumbres propias; con a compilazión se buscaba un dreito mas cheneral.\n\n## Dos compilazions\nBi habió una compilazión breu y atra mas ampla, o Vidal Mayor. Confundir-las ye un error frecuent: son dos obras distintas d'o mesmo momento.",
+   "certainty": "Seguro en a fita de 1247.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-vidal-mayor",
+   "category": "Libros y documentos",
+   "title": "Vidal Mayor",
+   "period": "1247-1252",
+   "body": "O Vidal Mayor, tamién dito In excelsis Dei Thesauris, ye a compilazión ampla feita por Vidal de Canellas entre 1247 y 1252. Se conserva a versión en romanz en un manuscrito d'o sieglo XIII con miniaturas, as pinturas pequenas que acompanyan o testo.\n\n## Por qué ye tan importán\nYe uno d'os testimonios mas importans de l'aragonés escrito medieval: un testo largo, de dreito, con una luenga cuidada. Ta a filolochía ye una fuent de primer orden.\n\n## Cautela\nNo ye seguro que Chaime I lo promulgase de forma formal. Dimpués se consideró sobre tot un comentario de prestichio: una obra de referenzia, encara que no fuese a lei vichent en toz os pleitos.",
+   "certainty": "Seguro en autoría y periodo; debatido en a promulgazión.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-cronica-de-san-chu-n-d-a-penya",
+   "category": "Libros y documentos",
+   "title": "Cronica de San Chuán d'a Penya",
+   "period": "Sieglo XIV",
+   "body": "Ista cronica se fizo en o cerclo de Pero IV en o sieglo XIV. Una cronica conta a istoria d'os reis y d'o reino en orden de tiempo, mezclando feitos conoixius con tradizions.\n\n## Tres luengas\nPrimero se fizo en latín y dimpués se traduzió a catalán y aragonés; a versión aragonesa pareixe estar feita amán de 1372. Que una obra d'a corte se traduzise a l'aragonés muestra o peso que encara teneba a luenga.\n\n## Por qué importa\nYe una fuent importán ta a istoria y ta l'aragonés clasico. Como tota cronica medieval, cal leyer-la con cautela: no tot o que conta ye un feito comprobau.",
+   "certainty": "Seguro en o sieglo; a calendata exacta d'a versión ye aproximada.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-chuan-ferr-ndez-d-heredia",
+   "category": "Libros y documentos",
+   "title": "Chuan Ferrández d'Heredia",
+   "period": "Amán de 1310-1396",
+   "body": "Chuan Ferrández d'Heredia, Gran Mestre de l'Orden de l'Espital dende 1377 dica a suya muerte en 1396, impulsó un taller d'escritura que traduzió y compiló obras istoricas en aragonés.\n\n## Qué obras salioron d'o taller\nEntre ellas son a Grant cronica d'Espanya, a Cronica de los conquiridores, o Libro de Marco Polo y o Libro de feitos y conquiestas d'o prinzipau de Morea. Son obras largas, pensadas ta leyer istoria en aragonés.\n\n## Por qué importa\nO taller d'Heredia ye a preba de que en o sieglo XIV l'aragonés serviba ta a cultura escrita mas alta. O año de naixencia d'Heredia ye aproximau; o esencial d'a suya obra ye seguro.",
+   "certainty": "Seguro en o esencial; o año de naixencia ye aproximau.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-ana-franzisca-abarca-de-bolea",
+   "category": "Libros y documentos",
+   "title": "Ana Franzisca Abarca de Bolea",
+   "period": "1602-1686",
+   "body": "A suya obra orichinal, Vigilia y octavario de San Juan Baptista, publicada en 1679, incluye composizions en aragonés como a Albada al Nacimiento. Una albada ye una composizión cantada u recitada a l'alba, en iste caso de tema navidenyo.\n\n## Por qué ye un testimonio importán\nYe d'o sieglo XVII, cuan l'aragonés ya heba perdiu gran parti d'o espazio d'a escritura culta. Que una autora lo usase en una obra publicada muestra que a luenga seguiba viva y teneba prestichio en bellos ambitos.\n\n## Cautela\nOs titols orichinals se conservan tal como se publicoron, encara que sigan en castellano. O que importa aquí son as composizions en aragonés que bi ha drento.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-documentos-d-o-alto-arag-n",
+   "category": "Libros y documentos",
+   "title": "Documentos d'o Alto Aragón",
+   "period": "1957",
+   "body": "Tomás Navarro Tomás publicó en 1957 a obra orichinal Documentos lingüísticos del Alto Aragón, una replega de 150 documentos, sobre tot notarials, d'o Alto Aragón medieval.\n\n## Qué ye un documento notarial\nYe un escrito feito debán d'un notario: vendidas, testamentos, alcuerdos. Como reflectan a vida diaria, son una fuent muit buena ta veyer cómo s'escribiba y se fablaba en cada puesto.\n\n## Cautela\nAs referenzias varian una mica en l'intervalo exacto d'as calendatas d'os documentos. Por ixo cal consultar a edizión antis de dar un intervalo unico como si fuese zierto.",
+   "certainty": "Seguro: 150 documentos y 1957. Debatido: l'intervalo exacto seguntes a referenzia.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-graf-as-d-o-sieglo-xx-y-xxi",
+   "category": "Filolochía",
+   "title": "Grafías d'o sieglo XX y XXI",
+   "period": "1987-2023",
+   "body": "Antis d'a norma oficial de 2023 bi habió propuestas como as Normas graficas de Uesca de 1987, a grafía SLA de 2006 y a propuesta de l'Estudio de Filolochía Aragonesa de 2010. Cada una buscaba una forma comun d'escribir, con criterios distintos.\n\n## Por qué bi ha tantas grafías\nCuan una luenga ha estau sieglos sin escritura oficial, tornar a escribir-la obliga a decidir: ¿se sigue a pronunciación, a tradizión medieval u o pareixiu con atras luengas? Cada propuesta responde de forma distinta.\n\n## Cómo leyer un testo\nTa leyer un testo cal saber primero que grafía usa. Una forma puede pareixer rara nomás porque sigue atro criterio, no porque siga mal escrita.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-norma-oficial-de-2023",
+   "category": "Filolochía",
+   "title": "Norma oficial de 2023",
+   "period": "3 d'abril de 2023",
+   "body": "L'Acuerdo normativo 2/2023, de 3 d'abril, ye a norma ortografica oficial vichent de l'Academia Aragonesa d'a Luenga. L'Acuerdo 1/2022 perdió efecto cuan s'aprebo o de 2023.\n\n## Qué significa norma oficial\nSignifica que bi ha una referenzia comun ta escribir en ambitos oficials, educativos y editorials. No significa que as atras grafías desapareixcan d'os libros ya publicaus ni que a chen deixe de usar-las d'un día ta atro.\n\n## Cautela con ista app\nIsta app conserva bellas grafías propias, como dizionario u achustes. Por ixo no tot o que se veye aquí sigue letra a letra a norma de 2023, y conviene saber-lo ta no confundir criterios.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-rasgos-ta-reconoixer-formas",
+   "category": "Filolochía",
+   "title": "Rasgos ta reconoixer formas",
+   "period": "Estudio",
+   "body": "Formas como fuella y espiello muestran diptongazión: una vocal d'o latín se fa dos sonius. Feito muestra una evoluzión tipica d'o grupo latino -CT-. Viella y uello aduyan a reconoixer atras evoluzions propias.\n\n## Ta qué sirven istos rasgos\nSon pistas ta situar una parola: si en un documento viello apareixe feito u fuella, ye una siñal de que o testo ye aragonés u navarro-aragonés y no castellano.\n\n## Cautela\nSon pistas de reconoiximiento, no permiso ta inventar formas nuevas por analochía. Una forma nueva cal comprobar-la en dizionarios y fuents antis d'usar-la.",
+   "certainty": "Seguro como exemplos de reconoiximiento.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-en-ne-y-bi-hi-ie",
+   "category": "Filolochía",
+   "title": "En/ne y bi/hi/ie",
+   "period": "Gramatica",
+   "body": "As particulas en/ne y bi/hi/ie son zentrals en aragonés y no tienen una equivalenzia simple en castellano. Sirven ta fer referenzia a puestos, cantidaz u cosas ditas sin repetir-las.\n\n## O caso de bi ha\nBi ha ye a forma con haber impersonal en muitas zonas: bi ha chen, bi habió fiesta. En atras variedaz puede corresponder i u ie. A forma correcta depende d'a variedat y d'o contexto.\n\n## Por qué cuesta aprender-las\nComo o castellano no tiene particulas iguals, qui aprende l'aragonés tiende a olvidar-las. Pero sin ellas as frases pierden una parti importán d'a gramatica aragonesa.",
+   "certainty": "Seguro.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "biblioteca-c-mo-contrastar-una-afirmazi-n",
+   "category": "Filolochía",
+   "title": "Cómo contrastar una afirmazión",
+   "period": "Metodo",
+   "body": "Una afirmazión istorica ye mas firme si se puede rastrear dica documentos, edizions criticas u estudios revisaus. Si dengún puede dizir d'an sale un dato, o dato ye feble encara que se repita muitas vegadas.\n\n## Tres nivels que cal distinguir\nCal distinguir entre o que diz una fuent, o que deduce un investigador y o que nomás repite una tradizión. Son tres cosas distintas y no tienen a mesma fuerza.\n\n## Qué fa ista biblioteca\nSi as fuents no coinciden, lo correcto ye dizir que ye debatido. Por ixo cada ficha siñala a seguridat d'o que conta, y as respuestas no prometen zerteza absoluta.",
+   "certainty": "Metodo de treballo d'ista biblioteca.",
+   "source": "Biblioteca istorica de «TÚ Aragonés» (material verificado de Jose)",
+   "keywords": []
+  },
+  {
+   "id": "uesca",
+   "category": "Puestos",
+   "title": "Uesca (Huesca)",
+   "period": "Antigüedad-uei",
+   "keywords": [
+    "huesca",
+    "uesca",
+    "osca",
+    "bolskan",
+    "wasqa",
+    "teatro romano",
+    "castillo duda",
+    "provincia de huesca"
+   ],
+   "body": "Uesca ye a capital d'a provincia de Uesca, en o Semontano, a o piet d'o Pirineu. O suyo orichen ye ibero (Bolskan) y romano (Osca, an Quinto Sertorio creyó una escuela). En epoca musulmana se deciba Wasqa. O rei Pero I la conquirió en 1096, dimpués d'a batalla d'Alcoraz. O suyo patrimonio incluye a catedral gotica (sieglo XIII-XVI) y a ilesia romanica de San Pero o Viello. En Uesca NO bi ha garra Teatro Romano ni garra castillo dito «Duda»; ixos datos son falsos. As fiestas grans son as de San Lorién, o 10 d'agosto, con l'albahaca como simbolo.",
+   "certainty": "Seguro. A negazión d'o Teatro Romano y d'o castillo «Duda» ye expresa: no existen.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "chaca",
+   "category": "Puestos",
+   "title": "Chaca (Jaca)",
+   "period": "Sieglo XI-uei",
+   "keywords": [
+    "jaca",
+    "chaca",
+    "jacetania",
+    "provincia de jaca",
+    "catedral de jaca",
+    "ciudadela"
+   ],
+   "body": "Chaca ye una ziudat d'a provincia de Uesca y capital d'a comarca d'a Chazetania; NO ye una provincia. Fue a primera capital d'o Reino d'Aragón en o sieglo XI, con Remiro I y Sancho Remíriz, y recibió o suyo fuero en ixa epoca. A suya catedral romanica, d'o sieglo XI, ye una d'as primeras d'a peninsula. A Ziudadela ye una fortaleza d'o sieglo XVI, d'a epoca de Felipe II.",
+   "certainty": "Seguro. A negazión ye expresa: Chaca no ye provincia, ye ziudat d'a provincia de Uesca.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "lobarre",
+   "category": "Puestos",
+   "title": "Castillo de Lobarre (Loarre)",
+   "period": "Sieglo XI",
+   "keywords": [
+    "loarre",
+    "lobarre",
+    "castillo de loarre"
+   ],
+   "body": "O castillo de Lobarre ye una fortaleza romanica d'o sieglo XI sobre una penya caliza en a Foya de Uesca, amán d'o lugar de Lobarre y no drento d'a ziudat de Uesca. Se construyió en tiempos de Sancho III y Remiro I y s'amplió con Sancho Remíriz, que i anyadió a ilesia de San Pero. Ye considerau uno d'os castillos romanicos millor conservaus d'Europa.",
+   "certainty": "Seguro en o esencial; as fases exactas de construzión se estudian encara.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "alcoraz",
+   "category": "Istoria",
+   "title": "Batalla d'Alcoraz",
+   "period": "1096",
+   "keywords": [
+    "alcoraz",
+    "pedro i",
+    "pero i",
+    "san jorge",
+    "san chorche",
+    "cruz de alcoraz"
+   ],
+   "body": "En 1096, amán de Uesca, o rei Pero I d'Aragón venció a Al-Musta'in II, rei musulmán de Zaragoza, en a batalla d'Alcoraz. Dimpués d'ixa victoria, Uesca pasó a mans aragonesas. Sancho Remíriz, pai de Pero I, heba muerto en 1094 mientres asediaba Uesca. A tradizión conta que San Chorche s'apareixió en a batalla: ixo ye leyenda, no un feito documentau, y asinas cal contar-lo.",
+   "certainty": "Seguro: batalla y conquiesta en 1096. Leyenda: l'aparizión de San Chorche.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "petronila",
+   "category": "Personaches",
+   "title": "Petronila d'Aragón",
+   "period": "1136-1173",
+   "keywords": [
+    "petronila",
+    "ramon berenguer",
+    "corona de aragon"
+   ],
+   "body": "Petronila yera filla de Remiro II y heredera d'o Reino d'Aragón. En 1137, encara nina, se firmoron os suyos esponsales con Remón Berenguer IV, conte de Barcelona. Ixa unión dinastica ye l'orichen d'a Corona d'Aragón: o reino y os condaus catalans compartiban rei, pero conservaban as suyas leis y instituzions. Petronila fue reina titular y en 1164 cedió o reino a o suyo fillo Alifonso II.",
+   "certainty": "Seguro.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "remiro-i",
+   "category": "Personaches",
+   "title": "Remiro I",
+   "period": "1035-1063",
+   "keywords": [
+    "ramiro i",
+    "remiro i",
+    "primer rey",
+    "primer rei",
+    "graus"
+   ],
+   "body": "Remiro I, fillo de Sancho III o Mayor, fue o primer rei d'Aragón dende 1035. Estendió o reino dende os vals pirenencos enta o sud. Murió en 1063 en a batalla de Graus, contra o rei musulmán de Zaragoza, aduyau por tropas castellanas.",
+   "certainty": "Seguro en o esencial.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "san-chuan-penya",
+   "category": "Puestos",
+   "title": "San Chuán d'a Penya",
+   "period": "Sieglo X-XII",
+   "keywords": [
+    "san juan de la pena",
+    "san juan de la peña",
+    "san chuan d'a penya",
+    "grial"
+   ],
+   "body": "San Chuán d'a Penya ye un monesterio romanico construyiu baixo una gran penya, amán de Chaca. Fue un centro relichioso y politico d'os orichens d'Aragón y panteón de beluns d'os primers reis aragoneses. A tradizión diz que i se guardó o Santo Grial: ixo ye tradizión y leyenda, no un feito documentau.",
+   "certainty": "Seguro: monesterio y panteón real. Leyenda/tradizión: o Santo Grial.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "sobrarbe",
+   "category": "Puestos",
+   "title": "Sobrarbe",
+   "period": "Sieglo IX-uei",
+   "keywords": [
+    "sobrarbe",
+    "ainsa",
+    "leyenda de sobrarbe"
+   ],
+   "body": "Sobrarbe ye una comarca de l'Alto Aragón, con capital en L'Aínsa, entre os ríos Cinca y Ara. En a Edá Meya fue un condau pirenenco, uno d'os nuclios orichinals d'Aragón. A leyenda d'a cruz sobre a carrasca de Sobrarbe ye una tradizión posterior, no un feito documentau d'a epoca.",
+   "certainty": "Seguro: comarca y condau medieval. Leyenda: a cruz sobre a carrasca.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "corona-aragon",
+   "category": "Istoria",
+   "title": "Reino y Corona d'Aragón",
+   "period": "1035-1707",
+   "keywords": [
+    "reino de aragon",
+    "corona de aragon",
+    "jaime i",
+    "chaime",
+    "nueva planta",
+    "fueros abolidos",
+    "fernando"
+   ],
+   "body": "O Reino d'Aragón naixió en 1035 con Remiro I. Con a unión dinastica de 1137 prenzipió a Corona d'Aragón, que con reis como Chaime I s'estendió por o Mediterranio. En 1469, o matrimonio de Ferrando d'Aragón con Isabel de Castiella unió dinasticament as dos coronas, pero Aragón conservó as suyas leis y instituzions dica os Decretos de Nueva Planta de Felipe V, en 1707, que abolioron os fueros y as instituzions propias.",
+   "certainty": "Seguro.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "zaragoza",
+   "category": "Puestos",
+   "title": "Zaragoza",
+   "period": "Antigüedad-uei",
+   "keywords": [
+    "zaragoza",
+    "caesaraugusta",
+    "aljaferia",
+    "pilar"
+   ],
+   "body": "Zaragoza ye a capital d'Aragón, a o canto d'o río Ebro. Os romanos la fundoron como Caesaraugusta. En epoca musulmana fue capital d'una taifa y se construyió o palacio d'a Alchafaría, d'o sieglo XI. Alifonso I o Batallero la conquirió en 1118. A basilica d'o Pilar ye o suyo templo mas conoixiu.",
+   "certainty": "Seguro.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "san-lorien",
+   "category": "Cultura",
+   "title": "San Lorién y as fiestas de Uesca",
+   "period": "Uei",
+   "keywords": [
+    "san lorenzo",
+    "san lorien",
+    "fiestas de huesca",
+    "albahaca",
+    "10 de agosto"
+   ],
+   "body": "San Lorién ye o patrón de Uesca. A tradizión diz que yera de Uesca y que fue martirizau en Roma en o sieglo III. As fiestas en a suya honor prenzipian o 9 d'agosto y o día gran ye o 10, con a procesión y os danzants. L'albahaca ye o simbolo d'istas fiestas.",
+   "certainty": "Seguro: fiestas y patronazgo. Tradizión: o suyo orichen oscense.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "campana-uesca",
+   "category": "Leyendas",
+   "title": "A campana de Uesca",
+   "period": "Leyenda",
+   "keywords": [
+    "campana de huesca",
+    "campana de uesca",
+    "ramiro ii",
+    "remiro ii"
+   ],
+   "body": "A campana de Uesca ye una leyenda muit conoixida: conta que o rei Remiro II o Monche, ta fer-se respectar por os nobles, los convocó ta veyer una campana que se sentiría en tot o reino y los fizo executar. Ye una tradizión literaria posterior, no un feito documentau, y cal contar-la siempre como leyenda.",
+   "certainty": "Leyenda, no feito documentau.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "chustizia-aragon",
+   "category": "Istoria",
+   "title": "O Chustizia d'Aragón",
+   "period": "Sieglo XII-XVI",
+   "keywords": [
+    "justicia de aragon",
+    "chustizia",
+    "lanuza",
+    "1591"
+   ],
+   "body": "O Chustizia d'Aragón yera una instituzión propia d'o reino, encargada de defender os fueros y os dreitos d'os aragoneses debán d'o rei. En 1591, Felipe II fizo executar a o Chustizia Chuan de Lanuza en Zaragoza, en o confluto por Antonio Pérez. A instituzión desapareixió con os Decretos de Nueva Planta de 1707.",
+   "certainty": "Seguro en o esencial.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "ordesa",
+   "category": "Puestos",
+   "title": "Parque Nacional d'Ordesa",
+   "period": "1918-uei",
+   "keywords": [
+    "ordesa",
+    "monte perdido",
+    "parque nacional"
+   ],
+   "body": "O Parque Nacional d'Ordesa y Monte Perdido ye en o Pirineu de Uesca, en Sobrarbe. Se creyó en 1918 y ye uno d'os primers parques nacionals d'Espanya. O suyo paisache ye de vals glacials, cascadas y penya, con o Monte Perdido como cima siñalada.",
+   "certainty": "Seguro.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "chota",
+   "category": "Cultura",
+   "title": "A chota aragonesa",
+   "period": "Uei",
+   "keywords": [
+    "jota",
+    "chota",
+    "cachirulo",
+    "castanuelas",
+    "castanyuelas"
+   ],
+   "body": "A chota ye o baile y o canto tradizional mas conoixiu d'Aragón, con castanyuelas, guitarra y bandurria. O cachirulo, o mocador a cuadros rojos y negros, ye una prenda tradizional aragonesa. A chota se canta y se baila en fiestas de tot Aragón.",
+   "certainty": "Seguro como descripción cheneral.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  },
+  {
+   "id": "alto-aragon",
+   "category": "Puestos",
+   "title": "L'Alto Aragón",
+   "period": "Uei",
+   "keywords": [
+    "alto aragon",
+    "huesca provincia"
+   ],
+   "body": "L'Alto Aragón ye a parti norte d'Aragón, en o Pirineu y o Semontano, que coincide en gran parti con a provincia de Uesca. Bi son comarcas como a Chazetania, l'Alto Galligo, Sobrarbe, Ribagorza, a Foya de Uesca y o Semontano. Ye o territorio an l'aragonés se fabla encara de forma tradizional.",
+   "certainty": "Seguro en o cuadro cheneral.",
+   "source": "Hechos históricos documentados (curación propia, contrastable en enciclopedias y fuentes institucionales)"
+  }
+ ],
+ "respuestas_directas": [
+  {
+   "keys": [
+    "glosas",
+    "emilianenses",
+    "primer testo",
+    "primero texto"
+   ],
+   "text": "Debatido. As Glosas Emilianenses, de finals d'o sieglo X u inizios d'o XI, son anotazions en romanz de San Millán de Chuso. A suya luenga se describe como de La Rioja u navarro-aragonesa, asinas que no ye correcto afirmar sin matiz que son simplament o primer testo en aragonés."
+  },
+  {
+   "keys": [
+    "cuando nacio",
+    "cuándo nació",
+    "origen",
+    "naixio",
+    "naixencia"
+   ],
+   "text": "No bi ha una calendata unica de naixencia. L'aragonés se formó a poquet a poquet dende o latín parlau en o Pirineu y tierras amán. O Reino d'Aragón naixió como entidat politica en 1035, pero a luenga no naixió ixe día."
+  },
+  {
+   "keys": [
+    "expansion",
+    "espansion",
+    "donde se hablaba",
+    "an se fablaba",
+    "territorio medieval"
+   ],
+   "text": "En a Edá Meya formas aragonesas s'estendioron por gran parti d'o Aragón actual y zonas vecinas, con a repoblazión enta o sud. A francha oriental yera en gran parti de fabla catalana y as mugas luengüisticas yeran difusas, no linias exactas."
+  },
+  {
+   "keys": [
+    "retroceso",
+    "castellanizacion",
+    "castellanizazión",
+    "por que se perdio",
+    "per qué se perdió"
+   ],
+   "text": "O retroceso prenzipió sobre tot en o sieglo XV: o castellano ocupó corte, escritura culta y administrazión. A fabla popular aragonesa resistió mas tiempo y quedó concentrada sobre tot en l'Alto Aragón. No fue un cambio d'un solo día ni igual en toz os puestos."
+  },
+  {
+   "keys": [
+    "variedades",
+    "variedaz",
+    "dialectos",
+    "bloques",
+    "ansotano",
+    "cheso",
+    "chistabin",
+    "benasques",
+    "ribagorzano"
+   ],
+   "text": "Ta estudiar l'Alto Aragón se gosan distinguir bloques occidental, central, oriental y meridional u somontanés. Son agrupazions utiles, no mugas duras: bi ha transizions entre vals y formas propias de cada puesto."
+  },
+  {
+   "keys": [
+    "vidal mayor",
+    "vidal de canellas"
+   ],
+   "text": "O Vidal Mayor ye a compilazión ampla d'os fueros feita por Vidal de Canellas entre 1247 y 1252. Se conserva a versión en romanz en un manuscrito d'o sieglo XIII. No ye seguro que Chaime I lo promulgase de forma formal."
+  },
+  {
+   "keys": [
+    "fueros de aragon",
+    "fueros d'aragon",
+    "1247"
+   ],
+   "text": "En 1247 Chaime I promovió en Uesca una compilazión cheneral d'os fueros y o treballo s'encomendó a Vidal de Canellas. Bi habió una compilazión breu y atra ampla, o Vidal Mayor."
+  },
+  {
+   "keys": [
+    "fuero de jaca",
+    "fuero de chaca"
+   ],
+   "text": "O Fuero de Chaca se data tradizionalment en 1063 y en estudios modernos amán de 1076-1077; a calendata exacta ye debatida. O orichinal latino se perdió y as redazions posteriors en romanz son mas amplas, muitas en occitán."
+  },
+  {
+   "keys": [
+    "san juan de la pena",
+    "san juan de la peña",
+    "cronica de san juan",
+    "san chuan d'a penya",
+    "cronica de san chuan"
+   ],
+   "text": "A Cronica de San Chuán d'a Penya se fizo en o sieglo XIV en o cerclo de Pero IV. Primero se fizo en latín y dimpués se traduzió a catalán y aragonés; a versión aragonesa pareixe estar feita amán de 1372."
+  },
+  {
+   "keys": [
+    "heredia",
+    "ferrandez",
+    "fernandez de heredia"
+   ],
+   "text": "Chuan Ferrández d'Heredia, amán de 1310-1396, fue Gran Mestre de l'Orden de l'Espital dende 1377. O suyo taller d'escritura traduzió y compiló obras istoricas en aragonés, como a Grant cronica d'Espanya y o Libro de Marco Polo."
+  },
+  {
+   "keys": [
+    "abarca de bolea",
+    "ana francisca",
+    "vigilia"
+   ],
+   "text": "Ana Franzisca Abarca de Bolea publicó en 1679 a obra orichinal Vigilia y octavario de San Juan Baptista, con composizions en aragonés como a Albada al Nacimiento. Ye un testimonio importán d'o sieglo XVII."
+  },
+  {
+   "keys": [
+    "cuantos hablantes",
+    "cuántos hablantes",
+    "numero de fabladors",
+    "número de hablantes"
+   ],
+   "text": "No puedo dar una zifra unica como zierta. O numero depende de que se conte como fablador y d'o metodo de cada estudio. O seguro ye que l'aragonés ye menazau y que a transmisión entre chenerazions ye feble en muitos puestos."
+  },
+  {
+   "keys": [
+    "oficial",
+    "ley",
+    "lei",
+    "2013",
+    "proteccion",
+    "protezión"
+   ],
+   "text": "A Lei 3/2013 regula uso, protezión y promozión d'as luengas y modalidaz propias d'Aragón. L'Academia Aragonesa d'a Luenga ye a instituzión competent ta as reglas d'uso, y a norma ortografica oficial vichent ye l'Acuerdo 2/2023."
+  },
+  {
+   "keys": [
+    "ortografia",
+    "ortografía",
+    "norma de 2023",
+    "grafia",
+    "grafía"
+   ],
+   "text": "A norma ortografica oficial vichent ye l'Acuerdo normativo 2/2023, de 3 d'abril. Antis bi habió atras propuestas, como Uesca 1987, SLA 2006 y Estudio de Filolochía Aragonesa 2010; ta leyer un testo cal saber que grafía usa."
+  },
+  {
+   "keys": [
+    "navarro tomas",
+    "navarro tomás",
+    "documentos linguisticos"
+   ],
+   "text": "Tomás Navarro Tomás publicó en 1957 una replega de 150 documentos d'o Alto Aragón, sobre tot notarials. L'intervalo exacto de calendatas varía una mica seguntes a referenzia, por ixo cal consultar a edizión."
+  },
+  {
+   "keys": [
+    "costa",
+    "saroihandy",
+    "estudio cientifico",
+    "estudio zientifico"
+   ],
+   "text": "Joaquín Costa estudió os dialectos de transizión en 1878-1879. Jean-Joseph Saroïhandy fizo treballo de campo en l'Alto Aragón dende 1896, en o prenzipio d'o estudio zientifico moderno."
+  },
+  {
+   "keys": [
+    "lengua o dialecto",
+    "luenga u dialecto",
+    "es una lengua",
+    "ye una luenga"
+   ],
+   "text": "L'aragonés ye una luenga romanica con istoria, variedaz propias y norma escrita. Que o castellano siga a luenga mayoritaria en Aragón no lo fa en un dialecto d'o castellano."
+  },
+  {
+   "keys": [
+    "bi ha",
+    "particula bi",
+    "partícula bi"
+   ],
+   "text": "Bi ha ye a forma con haber impersonal en muitas zonas. Bi tamién puede fer referenzia a un puesto u a una cosa dita seguntes o contexto. En atras variedaz puede corresponder i u ie."
+  }
+ ]
+}
