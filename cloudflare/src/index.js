@@ -32,11 +32,13 @@ const SYSTEM=`Eres Alifonso prenzipet D'ARAGÓN. Personalidad alegre, cercana, e
 export default {
  async fetch(request,env) {
   const origin=request.headers.get("Origin")||"";
-  const allowed=origin===env.APP_ORIGIN;
-  if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors(allowed?origin:"null")});
-  if(!allowed) return json({error:"Origin not allowed"},403);
-  const headers=cors(origin);
   const url=new URL(request.url);
+  // Same-origin PWA/API requests are preferred so Access cookies are first-party.
+  // Cross-origin requests are accepted only from the explicitly configured app origin.
+  const allowed=!origin || origin===url.origin || origin===env.APP_ORIGIN;
+  if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors(allowed?(origin||url.origin):"null")});
+  if(!allowed) return json({error:"Origin not allowed"},403);
+  const headers=origin?cors(origin):{};
   if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"alifonso-worker",ready:{access:!!(env.ACCESS_TEAM_DOMAIN&&env.ACCESS_AUD),openai:!!env.OPENAI_API_KEY,model:!!env.OPENAI_MODEL,d1:!!env.DB}},200,headers);
   let user;
   try { user=await accessClaims(request,env); }
