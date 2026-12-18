@@ -59,7 +59,7 @@ form.addEventListener("submit",async e=>{
   if(!textOut)throw new Error("El motor no ha devuelto una respuesta legible.");
   const citations=output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).flatMap(x=>x.annotations||[]).filter(a=>a.type==="url_citation"&&a.url).map(a=>({title:a.title||a.url,url:a.url}));
   lastReply=textOut;bubble(textOut,"assistant",true,[...new Map(citations.map(x=>[x.url,x])).values()]);status("Conectado. Aquí estoy. / Aquí soi.");if(voiceMode)speak(lastReply,listenForTurn);
- }catch(err){status("No se pudo conectar: "+err.message);bubble("No he podido llegar al motor de Alifonso. Comprueba que el backend esté desplegado y que la dirección HTTPS sea correcta. Si el acceso protegido no está configurado, tendrás que iniciar sesión en Cloudflare Access.","assistant",false)}
+ }catch(err){status("No se pudo conectar: "+err.message);bubble("No he podido llegar al motor de Alifonso. Comprueba que el backend esté desplegado y que la dirección HTTPS sea correcta. Si el acceso protegido no está configurado, tendrás que iniciar sesión en Cloudflare Access.","assistant",false);if(voiceMode)setTimeout(listenForTurn,700)}
  finally{form.dataset.busy="";send.disabled=false;input.focus();if(voiceMode&&speechSynthesis?.speaking===false&&!activeRecognition?.onend)setTimeout(listenForTurn,500)}
 });
 workerInput.addEventListener("change",()=>{const v=workerInput.value.trim();if(v)localStorage.setItem(WORKER_KEY,v);else localStorage.removeItem(WORKER_KEY)});
