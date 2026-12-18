@@ -60,7 +60,7 @@ form.addEventListener("submit",async e=>{
   const citations=output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).flatMap(x=>x.annotations||[]).filter(a=>a.type==="url_citation"&&a.url).map(a=>({title:a.title||a.url,url:a.url}));
   lastReply=textOut;bubble(textOut,"assistant",true,[...new Map(citations.map(x=>[x.url,x])).values()]);status("Conectado. Aquí estoy. / Aquí soi.");if(voiceMode)speak(lastReply,listenForTurn);
  }catch(err){status("No se pudo conectar: "+err.message);bubble("No he podido llegar al motor de Alifonso. Comprueba que el backend esté desplegado y que la dirección HTTPS sea correcta. Si el acceso protegido no está configurado, tendrás que iniciar sesión en Cloudflare Access.","assistant",false);if(voiceMode)setTimeout(listenForTurn,700)}
- finally{form.dataset.busy="";send.disabled=false;input.focus();if(voiceMode&&speechSynthesis?.speaking===false&&!activeRecognition?.onend)setTimeout(listenForTurn,500)}
+ finally{form.dataset.busy="";send.disabled=false;input.focus();if(voiceMode&&window.speechSynthesis?.speaking===false&&!activeRecognition?.onend)setTimeout(listenForTurn,500)}
 });
 workerInput.addEventListener("change",()=>{const v=workerInput.value.trim();if(v)localStorage.setItem(WORKER_KEY,v);else localStorage.removeItem(WORKER_KEY)});
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -80,7 +80,7 @@ function listenForTurn(){
  try{activeRecognition.start();status("Te escucho…")}catch{status("No se ha podido iniciar el micrófono.")}
 }
 $("#talk").onclick=()=>{
- if(voiceMode){voiceMode=false;activeRecognition?.stop();speechSynthesis?.cancel();$("#talk").textContent="🎧 Conversar";$("#talk").setAttribute("aria-pressed","false");status("Conversación por voz pausada.");return}
+ if(voiceMode){voiceMode=false;activeRecognition?.stop();window.speechSynthesis?.cancel();$("#talk").textContent="🎧 Conversar";$("#talk").setAttribute("aria-pressed","false");status("Conversación por voz pausada.");return}
  if(!Recognition||!("speechSynthesis"in window)){status("Este navegador no ofrece conversación por voz. Puedes seguir escribiendo y usar la lectura de respuestas.");return}
  voiceMode=true;$("#talk").textContent="⏹ Terminar";$("#talk").setAttribute("aria-pressed","true");listenForTurn();
 };
