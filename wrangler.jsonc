@@ -6,6 +6,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
-    "APP_ORIGIN": "https://josesusk.github.io"
+    "APP_ORIGIN": "https://josesusk.github.io",
+    "OPENAI_MODEL": "gpt-6-luna"
   }
 }
