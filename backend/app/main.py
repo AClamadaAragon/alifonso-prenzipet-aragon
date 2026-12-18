@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -16,6 +16,7 @@ from .agent import run_agent
 from .aragones import corregir_aragones, parece_aragones, respuesta_en_aragones
 from .knowledge import bloque_fuentes_completo, corregir_invenciones
 from .llm import complete
+from .voice import sintetizar
 
 app = FastAPI(title=CHARACTER_NAME, description="Asistente virtual Alifonso.", version="0.5.0")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -138,6 +139,21 @@ async def public_config() -> dict[str, str]:
     if not settings.supabase_url or not settings.supabase_anon_key:
         raise HTTPException(status_code=503, detail="La aplicación aún no está configurada.")
     return {"supabase_url": settings.supabase_url, "supabase_anon_key": settings.supabase_anon_key}
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1200)
+    language: str = Field(default="es", pattern="^(es|an)$")
+
+
+@app.post("/api/tts", tags=["assistant"])
+async def tts(body: TtsRequest, user: AuthenticatedUser = Depends(current_user)):
+    """Voz neural con alma; si falla, el cliente usa la del dispositivo."""
+    try:
+        audio = await sintetizar(body.text, body.language)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Voz no disponible ahora.")
+    return Response(content=audio, media_type="audio/mpeg")
 
 
 @app.get("/api/modes", response_model=list[ModeInfo], tags=["assistant"])
